@@ -1,0 +1,610 @@
+{
+  "entities": {
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Private personal profile for an authenticated customer, keyed strictly by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID matching the document ID."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Customer full name (0-120 chars)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Verified Google account email address."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Customer mobile number (digits, optional before first checkout, 0-20 chars)."
+        },
+        "defaultAddressId": {
+          "type": "string",
+          "description": "Optional ID of the customer's default saved address."
+        },
+        "defaultAddress": {
+          "type": "string",
+          "description": "Formatted default delivery street/flat address (0-400 chars)."
+        },
+        "areaMohalla": {
+          "type": "string",
+          "description": "Area or Mohalla name (0-120 chars)."
+        },
+        "city": {
+          "type": "string",
+          "description": "City name (0-100 chars)."
+        },
+        "gpsLat": {
+          "type": "number",
+          "description": "Optional GPS latitude (-90 to 90)."
+        },
+        "gpsLng": {
+          "type": "number",
+          "description": "Optional GPS longitude (-180 to 180)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Private saved delivery address belonging strictly to a single customer UID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID matching ^[a-zA-Z0-9_-]+$."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the owning customer."
+        },
+        "label": {
+          "type": "string",
+          "description": "Address label such as Home, Work, or Other (1-40 chars)."
+        },
+        "recipientName": {
+          "type": "string",
+          "description": "Optional recipient name (0-120 chars)."
+        },
+        "mobileNumber": {
+          "type": "string",
+          "description": "Optional recipient mobile number (0-20 chars)."
+        },
+        "fullAddress": {
+          "type": "string",
+          "description": "House/Flat no., street, and landmark (1-400 chars)."
+        },
+        "areaMohalla": {
+          "type": "string",
+          "description": "Area or Mohalla (1-120 chars)."
+        },
+        "city": {
+          "type": "string",
+          "description": "City name (1-100 chars)."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Optional postal code (0-16 chars)."
+        },
+        "gpsLat": {
+          "type": "number",
+          "description": "Optional GPS latitude (-90 to 90)."
+        },
+        "gpsLng": {
+          "type": "number",
+          "description": "Optional GPS longitude (-180 to 180)."
+        },
+        "isDefault": {
+          "type": "boolean",
+          "description": "Whether this address is the customer's default delivery location."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the address was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the address was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "label",
+        "fullAddress",
+        "areaMohalla",
+        "city",
+        "isDefault",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerOrder": {
+      "title": "CustomerOrder",
+      "description": "Private order record linked strictly to an authenticated customer UID for cross-device history sync.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Order ID (e.g. VGF-1043)."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the customer who placed the order."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Order Received",
+            "Awaiting Confirmation",
+            "Pending Approval",
+            "Awaiting Price Approval",
+            "Confirmed",
+            "Approved",
+            "Order Accepted",
+            "Preparing Order",
+            "Accepted by Delivery Partner",
+            "Cancellation Requested",
+            "Out for Delivery",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "approvalStage": {
+          "type": "string",
+          "enum": ["pending_confirmation", "main", "pending_approval", "approved", "cancelled"]
+        },
+        "customerName": {
+          "type": "string"
+        },
+        "customerPhone": {
+          "type": "string"
+        },
+        "fullAddress": {
+          "type": "string"
+        },
+        "areaMohalla": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "deliveryInstructions": {
+          "type": "string"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cod", "upi", "card"]
+        },
+        "totalWeightKg": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "promoCode": {
+          "type": "string"
+        },
+        "estimatedDeliveryText": {
+          "type": "string"
+        },
+        "deliverySlotJson": {
+          "type": "string",
+          "description": "Serialized IST delivery slot snapshot (bounded <= 2000 chars)."
+        },
+        "whatsappUrl": {
+          "type": "string"
+        },
+        "whatsappMessage": {
+          "type": "string"
+        },
+        "whatsappOpenedAt": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded order line items (1..50 items)."
+        },
+        "cancellationRequestId": {
+          "type": "string",
+          "description": "ID of the customer's cancellation request document."
+        },
+        "cancellationRequestStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "cancellationRequested": {
+          "type": "boolean"
+        },
+        "cancellationRequestedAt": {
+          "type": "string"
+        },
+        "cancellationCustomerRemarks": {
+          "type": "string"
+        },
+        "cancellationAdminRemark": {
+          "type": "string"
+        },
+        "cancellationDecidedAt": {
+          "type": "string"
+        },
+        "cancellationDecidedBy": {
+          "type": "string"
+        },
+        "cancellationNotificationHi": {
+          "type": "string"
+        },
+        "cancellationNotificationAt": {
+          "type": "string"
+        },
+        "previousOrderStatus": {
+          "type": "string"
+        },
+        "previousApprovalStage": {
+          "type": "string"
+        },
+        "cancelledBy": {
+          "type": "string",
+          "enum": ["customer", "admin"]
+        },
+        "cancellationReason": {
+          "type": "string"
+        },
+        "cancelledAt": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": "string"
+        },
+        "assignedPartnerId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9_-]{3,32}$"
+        },
+        "assignedPartnerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "assignedPartnerDetails": {
+          "type": "object",
+          "description": "Non-sensitive assigned delivery partner snapshot synced to the existing order document."
+        },
+        "assignedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "partnerAcceptedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "partnerStartedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "deliveredAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "statusUpdatedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "status",
+        "approvalStage",
+        "customerName",
+        "customerPhone",
+        "fullAddress",
+        "areaMohalla",
+        "paymentMethod",
+        "totalWeightKg",
+        "subtotal",
+        "discount",
+        "deliveryFee",
+        "total",
+        "estimatedDeliveryText",
+        "items",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Server-managed administrator role marker document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "LivePrice": {
+      "title": "LivePrice",
+      "description": "Public real-time vegetable price document synced instantaneously to open web tabs and Android APKs.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "pricePerUnit": { "type": "number" },
+        "mrpPerUnit": { "type": "number" },
+        "unit": { "type": "string" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string" }
+      },
+      "required": ["productId", "pricePerUnit", "mrpPerUnit", "unit", "updatedAtMs", "updatedAt"]
+    },
+    "PriceHistoryEntry": {
+      "title": "PriceHistoryEntry",
+      "description": "Immutable admin audit record tracking every product price change and restore.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "hindiName": { "type": "string" },
+        "unit": { "type": "string" },
+        "previousPrice": { "type": "number" },
+        "newPrice": { "type": "number" },
+        "previousMrp": { "type": "number" },
+        "newMrp": { "type": "number" },
+        "changedAtIso": { "type": "string" },
+        "changedAtMs": { "type": "number" },
+        "changedAt": { "type": "string", "format": "date-time" },
+        "changedBy": { "type": "string" },
+        "source": {
+          "type": "string",
+          "enum": ["bulk-table", "excel-import", "quick-op", "restore", "product-edit"]
+        },
+        "batchId": { "type": "string" },
+        "note": { "type": "string" }
+      },
+      "required": [
+        "id",
+        "productId",
+        "productName",
+        "unit",
+        "previousPrice",
+        "newPrice",
+        "changedAtIso",
+        "changedAtMs",
+        "changedAt",
+        "changedBy",
+        "source"
+      ]
+    },
+    "CancellationRequest": {
+      "title": "CancellationRequest",
+      "description": "Permanent customer order cancellation request record reviewed by Admin (never deleted).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "orderId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "orderAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "upi", "card"] },
+        "estimatedDeliveryText": { "type": "string" },
+        "previousOrderStatus": { "type": "string" },
+        "previousApprovalStage": { "type": "string" },
+        "currentOrderStatus": { "type": "string" },
+        "items": { "type": "array" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "customerRemarks": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "requestedAt": { "type": "string" },
+        "adminRemark": { "type": "string", "maxLength": 500 },
+        "decidedAt": { "type": "string" },
+        "decidedBy": { "type": "string" },
+        "customerNotificationHi": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "orderId",
+        "ownerUid",
+        "customerName",
+        "customerPhone",
+        "orderAmount",
+        "previousOrderStatus",
+        "previousApprovalStage",
+        "currentOrderStatus",
+        "items",
+        "reason",
+        "status",
+        "requestedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryPartner": {
+      "title": "DeliveryPartner",
+      "description": "Admin-managed Delivery Partner profile metadata synced without any password hashes or credentials.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_-]{3,32}$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "vehicleInfo": { "type": "string", "maxLength": 120 },
+        "area": { "type": "string", "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "dutyStatus": { "type": "string", "enum": ["on_duty", "off_duty"] },
+        "lastCheckInAt": { "type": "string", "maxLength": 64 },
+        "lastCheckOutAt": { "type": "string", "maxLength": 64 },
+        "createdBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "fullName",
+        "phone",
+        "isActive",
+        "dutyStatus",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryAttendance": {
+      "title": "DeliveryAttendance",
+      "description": "Immutable/admin-audited Delivery Partner shift attendance log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 128 },
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "partnerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "dateKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "checkInAt": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "checkInAtMs": { "type": "number" },
+        "checkOutAt": { "type": "string", "maxLength": 64 },
+        "checkOutAtMs": { "type": "number" },
+        "durationMinutes": { "type": "number" },
+        "status": { "type": "string", "enum": ["on_duty", "completed"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "partnerId",
+        "partnerName",
+        "dateKey",
+        "checkInAt",
+        "checkInAtMs",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeliveryTracking": {
+      "title": "DeliveryTracking",
+      "description": "Admin-only live delivery partner GPS tracking snapshot active strictly while an order is Out for Delivery. Automatically stopped when delivered or cancelled.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "partnerId": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_-]{3,32}$" },
+        "partnerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "orderStatus": { "type": "string", "maxLength": 64 },
+        "partnerLat": { "type": "number" },
+        "partnerLng": { "type": "number" },
+        "accuracyMeters": { "type": "number" },
+        "heading": { "type": "number" },
+        "speedKmh": { "type": "number" },
+        "customerLat": { "type": "number" },
+        "customerLng": { "type": "number" },
+        "customerAddress": { "type": "string", "maxLength": 400 },
+        "isTrackingActive": { "type": "boolean" },
+        "stopReason": { "type": "string", "maxLength": 120 },
+        "lastLocationAt": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "lastLocationAtMs": { "type": "number" },
+        "stoppedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "partnerId",
+        "partnerName",
+        "orderStatus",
+        "partnerLat",
+        "partnerLng",
+        "isTrackingActive",
+        "lastLocationAt",
+        "lastLocationAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/customers/{uid}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Private personal customer profile strictly scoped to request.auth.uid == uid (or verified admin)."
+    },
+    "/customers/{uid}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Private saved delivery addresses strictly scoped to request.auth.uid == uid (or verified admin)."
+    },
+    "/customers/{uid}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/CustomerOrder" },
+      "description": "Private customer orders strictly scoped to request.auth.uid == uid (or verified admin)."
+    },
+    "/cancellation_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/CancellationRequest" },
+      "description": "Permanent customer cancellation requests reviewed exclusively by verified Admin (never deleted)."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin RBAC lookup docs. Writable only by existing verified admin."
+    },
+    "/live_prices/{productId}": {
+      "schema": { "$ref": "#/entities/LivePrice" },
+      "description": "Public live price overlay documents readable by web/APK clients and writable only by verified admins."
+    },
+    "/price_history/{entryId}": {
+      "schema": { "$ref": "#/entities/PriceHistoryEntry" },
+      "description": "Immutable admin price history audit trail readable and creatable only by verified admins."
+    },
+    "/delivery_partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/DeliveryPartner" },
+      "description": "Admin-managed Delivery Partner metadata (zero credentials stored). Strictly readable and writable only by verified admins."
+    },
+    "/delivery_attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/DeliveryAttendance" },
+      "description": "Delivery Partner shift attendance records strictly scoped to verified admins."
+    },
+    "/delivery_tracking/{orderId}": {
+      "schema": { "$ref": "#/entities/DeliveryTracking" },
+      "description": "Live delivery partner GPS tracking snapshot scoped strictly to verified admins; never exposed publicly."
+    }
+  }
+}

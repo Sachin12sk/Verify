@@ -1,0 +1,917 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'ashuofficial2093@gmail.com' &&
+          request.auth.token.email_verified == true
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptNumInRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isNonNegNumber(val, maxVal) {
+      return val is number && val >= 0 && val <= maxVal;
+    }
+
+    function isValidEmailForOwner(email) {
+      return isStr(email, 3, 254) &&
+        'email' in request.auth.token &&
+        email == request.auth.token.email;
+    }
+
+    function isValidPhone(val) {
+      return val is string &&
+        val.size() <= 20 &&
+        (val.size() == 0 || val.matches('^[0-9+\\-\\s()]{7,20}$'));
+    }
+
+    function isSafeWhatsAppUrl(data) {
+      return !('whatsappUrl' in data) ||
+        (data.whatsappUrl is string &&
+          data.whatsappUrl.size() <= 4000 &&
+          (data.whatsappUrl.size() == 0 || data.whatsappUrl.matches('^https://wa\\.me/.*')));
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATORS
+    // =========================================================================
+
+    function isValidCustomerProfile(data, uid) {
+      return data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'email',
+          'mobileNumber',
+          'defaultAddressId',
+          'defaultAddress',
+          'areaMohalla',
+          'city',
+          'gpsLat',
+          'gpsLng',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.uid == uid &&
+        isStr(data.fullName, 0, 120) &&
+        isStr(data.email, 3, 254) &&
+        (!('mobileNumber' in data) || isValidPhone(data.mobileNumber)) &&
+        isOptStr(data, 'defaultAddressId', 128) &&
+        isOptStr(data, 'defaultAddress', 400) &&
+        isOptStr(data, 'areaMohalla', 120) &&
+        isOptStr(data, 'city', 100) &&
+        isOptNumInRange(data, 'gpsLat', -90, 90) &&
+        isOptNumInRange(data, 'gpsLng', -180, 180) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSavedAddress(data, uid, addressId) {
+      return data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'label',
+          'recipientName',
+          'mobileNumber',
+          'fullAddress',
+          'areaMohalla',
+          'city',
+          'postalCode',
+          'gpsLat',
+          'gpsLng',
+          'isDefault',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == addressId &&
+        data.ownerUid == uid &&
+        isStr(data.label, 1, 40) &&
+        isOptStr(data, 'recipientName', 120) &&
+        (!('mobileNumber' in data) || isValidPhone(data.mobileNumber)) &&
+        isStr(data.fullAddress, 1, 400) &&
+        isStr(data.areaMohalla, 1, 120) &&
+        isStr(data.city, 1, 100) &&
+        isOptStr(data, 'postalCode', 16) &&
+        isOptNumInRange(data, 'gpsLat', -90, 90) &&
+        isOptNumInRange(data, 'gpsLng', -180, 180) &&
+        data.isDefault is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrderStatus(status) {
+      return status in [
+        'Order Received',
+        'Awaiting Confirmation',
+        'Pending Approval',
+        'Awaiting Price Approval',
+        'Confirmed',
+        'Approved',
+        'Order Accepted',
+        'Preparing Order',
+        'Accepted by Delivery Partner',
+        'Cancellation Requested',
+        'Out for Delivery',
+        'Delivered',
+        'Cancelled'
+      ];
+    }
+
+    function isValidApprovalStage(stage) {
+      return stage in [
+        'pending_confirmation',
+        'main',
+        'pending_approval',
+        'approved',
+        'cancelled'
+      ];
+    }
+
+    function isValidCustomerOrderCreate(data, uid, orderId) {
+      let validInitialState =
+        (data.status == 'Order Received' && data.approvalStage == 'main') ||
+        (data.status == 'Awaiting Confirmation' &&
+          data.approvalStage == 'pending_confirmation');
+      return data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'status',
+          'approvalStage',
+          'customerName',
+          'customerPhone',
+          'fullAddress',
+          'areaMohalla',
+          'city',
+          'deliveryInstructions',
+          'paymentMethod',
+          'totalWeightKg',
+          'subtotal',
+          'discount',
+          'deliveryFee',
+          'total',
+          'promoCode',
+          'estimatedDeliveryText',
+          'deliverySlotJson',
+          'whatsappUrl',
+          'whatsappMessage',
+          'whatsappOpenedAt',
+          'items',
+          'placedOutsideHours',
+          'confirmationEligibleAt',
+          'customerPriceApprovalStatus',
+          'cancelledBy',
+          'cancellationReason',
+          'cancelledAt',
+          'approvedAt',
+          'confirmedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == orderId &&
+        data.ownerUid == uid &&
+        validInitialState &&
+        isStr(data.customerName, 1, 120) &&
+        isValidPhone(data.customerPhone) &&
+        data.customerPhone.size() >= 7 &&
+        isStr(data.fullAddress, 1, 400) &&
+        isStr(data.areaMohalla, 1, 120) &&
+        isOptStr(data, 'city', 100) &&
+        isOptStr(data, 'deliveryInstructions', 400) &&
+        data.paymentMethod in ['cod', 'upi', 'card'] &&
+        isNonNegNumber(data.totalWeightKg, 500) &&
+        isNonNegNumber(data.subtotal, 500000) &&
+        isNonNegNumber(data.discount, 500000) &&
+        isNonNegNumber(data.deliveryFee, 50000) &&
+        isNonNegNumber(data.total, 500000) &&
+        isOptStr(data, 'promoCode', 40) &&
+        isStr(data.estimatedDeliveryText, 1, 200) &&
+        isOptStr(data, 'deliverySlotJson', 2000) &&
+        isSafeWhatsAppUrl(data) &&
+        isOptStr(data, 'whatsappMessage', 6000) &&
+        isOptStr(data, 'whatsappOpenedAt', 64) &&
+        (!('placedOutsideHours' in data) || data.placedOutsideHours is bool) &&
+        isOptStr(data, 'confirmationEligibleAt', 64) &&
+        (!('customerPriceApprovalStatus' in data) ||
+          data.customerPriceApprovalStatus in ['none', 'pending', 'approved', 'rejected']) &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 50 &&
+        !('cancelledBy' in data) &&
+        !('approvedAt' in data) &&
+        !('confirmedAt' in data) &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isCustomerOrderTerminal(status) {
+      return status in ['Out for Delivery', 'Delivered', 'Cancelled', 'Cancellation Requested'];
+    }
+
+    function isValidCustomerOrderUpdate(newData, oldData) {
+      let changed = newData.diff(oldData).affectedKeys();
+      let isWhatsAppMark =
+        changed.hasOnly(['whatsappOpenedAt', 'updatedAt']) &&
+        oldData.status in ['Order Received', 'Awaiting Confirmation'] &&
+        isOptStr(newData, 'whatsappOpenedAt', 64) &&
+        newData.updatedAt == request.time;
+      let isPriceRevisionDecision =
+        changed.hasOnly([
+          'status',
+          'approvalStage',
+          'customerPriceApprovalStatus',
+          'customerPriceDecisionAt',
+          'updatedAt'
+        ]) &&
+        oldData.status == 'Awaiting Price Approval' &&
+        newData.customerPriceApprovalStatus == 'approved' &&
+        newData.status in ['Pending Approval', 'Awaiting Confirmation'] &&
+        newData.approvalStage in ['pending_approval', 'pending_confirmation'] &&
+        isOptStr(newData, 'customerPriceDecisionAt', 64) &&
+        newData.updatedAt == request.time;
+      let isPriceRevisionReject =
+        changed.hasOnly([
+          'status',
+          'approvalStage',
+          'customerPriceApprovalStatus',
+          'customerPriceDecisionAt',
+          'cancelledBy',
+          'cancellationReason',
+          'cancelledAt',
+          'updatedAt'
+        ]) &&
+        oldData.status == 'Awaiting Price Approval' &&
+        newData.customerPriceApprovalStatus == 'rejected' &&
+        newData.status == 'Cancelled' &&
+        newData.approvalStage == 'cancelled' &&
+        newData.cancelledBy == 'customer' &&
+        isOptStr(newData, 'cancellationReason', 300) &&
+        isOptStr(newData, 'cancelledAt', 64) &&
+        isOptStr(newData, 'customerPriceDecisionAt', 64) &&
+        newData.updatedAt == request.time;
+      let isCustomerCancellationRequest =
+        changed.hasOnly([
+          'status',
+          'cancellationRequestId',
+          'cancellationRequestStatus',
+          'cancellationRequested',
+          'cancellationRequestedAt',
+          'cancellationReason',
+          'cancellationCustomerRemarks',
+          'cancellationNotificationHi',
+          'previousOrderStatus',
+          'previousApprovalStage',
+          'updatedAt'
+        ]) &&
+        !isCustomerOrderTerminal(oldData.status) &&
+        newData.status == 'Cancellation Requested' &&
+        newData.cancellationRequested == true &&
+        newData.cancellationRequestStatus == 'pending' &&
+        isValidId(newData.cancellationRequestId) &&
+        isStr(newData.cancellationReason, 1, 300) &&
+        isOptStr(newData, 'cancellationCustomerRemarks', 500) &&
+        isOptStr(newData, 'cancellationRequestedAt', 64) &&
+        isOptStr(newData, 'cancellationNotificationHi', 400) &&
+        newData.previousOrderStatus == oldData.status &&
+        newData.previousApprovalStage == oldData.approvalStage &&
+        existsAfter(/databases/$(database)/documents/cancellation_requests/$(newData.cancellationRequestId)) &&
+        newData.updatedAt == request.time;
+      return newData.ownerUid == oldData.ownerUid &&
+        newData.id == oldData.id &&
+        newData.createdAt == oldData.createdAt &&
+        (isWhatsAppMark || isPriceRevisionDecision || isPriceRevisionReject || isCustomerCancellationRequest);
+    }
+
+    function isValidAssignedPartnerDetails(data) {
+      return data is map &&
+        data.keys().hasAll(['partnerId', 'fullName']) &&
+        data.keys().hasOnly([
+          'partnerId',
+          'fullName',
+          'phone',
+          'vehicleInfo',
+          'area',
+          'dutyStatus'
+        ]) &&
+        data.partnerId is string &&
+        data.partnerId.matches('^[A-Z0-9_-]{3,32}$') &&
+        isStr(data.fullName, 1, 120) &&
+        (!('phone' in data) || isValidPhone(data.phone)) &&
+        isOptStr(data, 'vehicleInfo', 120) &&
+        isOptStr(data, 'area', 120) &&
+        (!('dutyStatus' in data) || data.dutyStatus in ['on_duty', 'off_duty']);
+    }
+
+    function isValidAdminOrderUpdate(newData, oldData) {
+      let changed = newData.diff(oldData).affectedKeys();
+      let consistentStage =
+        (newData.status != 'Cancelled' || newData.approvalStage == 'cancelled') &&
+        (!(newData.status in ['Approved', 'Confirmed']) || newData.approvalStage == 'approved');
+      return !(oldData.status in ['Delivered', 'Cancelled']) &&
+        newData.ownerUid == oldData.ownerUid &&
+        newData.id == oldData.id &&
+        newData.createdAt == oldData.createdAt &&
+        isValidOrderStatus(newData.status) &&
+        isValidApprovalStage(newData.approvalStage) &&
+        consistentStage &&
+        changed.hasOnly([
+          'status',
+          'approvalStage',
+          'approvedAt',
+          'confirmedAt',
+          'priceRevisionJson',
+          'priceRevisionRequestedAt',
+          'customerPriceApprovalStatus',
+          'cancellationRequestId',
+          'cancellationRequestStatus',
+          'cancellationRequested',
+          'cancellationRequestedAt',
+          'cancellationReason',
+          'cancellationCustomerRemarks',
+          'cancellationAdminRemark',
+          'cancellationDecidedAt',
+          'cancellationDecidedBy',
+          'cancellationNotificationHi',
+          'cancellationNotificationAt',
+          'previousOrderStatus',
+          'previousApprovalStage',
+          'cancelledBy',
+          'cancelledAt',
+          'assignedPartnerId',
+          'assignedPartnerName',
+          'assignedPartnerDetails',
+          'assignedAt',
+          'partnerAcceptedAt',
+          'partnerStartedAt',
+          'deliveredAt',
+          'statusUpdatedAt',
+          'updatedAt'
+        ]) &&
+        isOptStr(newData, 'priceRevisionJson', 12000) &&
+        isOptStr(newData, 'priceRevisionRequestedAt', 64) &&
+        isOptStr(newData, 'cancellationReason', 300) &&
+        isOptStr(newData, 'cancellationCustomerRemarks', 500) &&
+        isOptStr(newData, 'cancellationAdminRemark', 500) &&
+        isOptStr(newData, 'cancellationDecidedAt', 64) &&
+        isOptStr(newData, 'cancellationDecidedBy', 160) &&
+        isOptStr(newData, 'cancellationNotificationHi', 400) &&
+        isOptStr(newData, 'cancellationNotificationAt', 64) &&
+        (!('assignedPartnerId' in newData) ||
+          (newData.assignedPartnerId is string &&
+            newData.assignedPartnerId.matches('^[A-Z0-9_-]{3,32}$'))) &&
+        isOptStr(newData, 'assignedPartnerName', 120) &&
+        (!('assignedPartnerDetails' in newData) ||
+          isValidAssignedPartnerDetails(newData.assignedPartnerDetails)) &&
+        isOptStr(newData, 'assignedAt', 64) &&
+        isOptStr(newData, 'partnerAcceptedAt', 64) &&
+        isOptStr(newData, 'partnerStartedAt', 64) &&
+        isOptStr(newData, 'deliveredAt', 64) &&
+        isOptStr(newData, 'statusUpdatedAt', 64) &&
+        (!('cancellationRequestStatus' in newData) ||
+          newData.cancellationRequestStatus in ['pending', 'approved', 'rejected']) &&
+        (!('customerPriceApprovalStatus' in newData) ||
+          newData.customerPriceApprovalStatus in ['none', 'pending', 'approved', 'rejected']) &&
+        newData.updatedAt == request.time;
+    }
+
+    function isValidCancellationRequestCreate(data, requestId) {
+      let parentOrderPath = /databases/$(database)/documents/customers/$(request.auth.uid)/orders/$(data.orderId);
+      return data.keys().hasAll([
+          'id',
+          'orderId',
+          'ownerUid',
+          'customerName',
+          'customerPhone',
+          'orderAmount',
+          'previousOrderStatus',
+          'previousApprovalStage',
+          'currentOrderStatus',
+          'items',
+          'reason',
+          'status',
+          'requestedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'orderId',
+          'ownerUid',
+          'customerName',
+          'customerPhone',
+          'orderAmount',
+          'paymentMethod',
+          'estimatedDeliveryText',
+          'previousOrderStatus',
+          'previousApprovalStage',
+          'currentOrderStatus',
+          'items',
+          'reason',
+          'customerRemarks',
+          'status',
+          'requestedAt',
+          'customerNotificationHi',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == requestId &&
+        isValidId(data.orderId) &&
+        data.ownerUid == request.auth.uid &&
+        isStr(data.customerName, 1, 120) &&
+        isValidPhone(data.customerPhone) &&
+        isNonNegNumber(data.orderAmount, 500000) &&
+        (!('paymentMethod' in data) || data.paymentMethod in ['cod', 'upi', 'card']) &&
+        isOptStr(data, 'estimatedDeliveryText', 200) &&
+        isValidOrderStatus(data.previousOrderStatus) &&
+        !isCustomerOrderTerminal(data.previousOrderStatus) &&
+        isValidApprovalStage(data.previousApprovalStage) &&
+        data.currentOrderStatus == 'Cancellation Requested' &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 50 &&
+        isStr(data.reason, 1, 300) &&
+        isOptStr(data, 'customerRemarks', 500) &&
+        data.status == 'pending' &&
+        isStr(data.requestedAt, 8, 64) &&
+        isOptStr(data, 'customerNotificationHi', 400) &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        exists(parentOrderPath) &&
+        !isCustomerOrderTerminal(get(parentOrderPath).data.status) &&
+        get(parentOrderPath).data.ownerUid == request.auth.uid &&
+        getAfter(parentOrderPath).data.status == 'Cancellation Requested';
+    }
+
+    function isValidCancellationRequestAdminUpdate(newData, oldData) {
+      let changed = newData.diff(oldData).affectedKeys();
+      return oldData.status == 'pending' &&
+        newData.id == oldData.id &&
+        newData.orderId == oldData.orderId &&
+        newData.ownerUid == oldData.ownerUid &&
+        newData.reason == oldData.reason &&
+        newData.previousOrderStatus == oldData.previousOrderStatus &&
+        newData.previousApprovalStage == oldData.previousApprovalStage &&
+        newData.orderAmount == oldData.orderAmount &&
+        newData.createdAt == oldData.createdAt &&
+        newData.status in ['approved', 'rejected'] &&
+        isValidOrderStatus(newData.currentOrderStatus) &&
+        isOptStr(newData, 'adminRemark', 500) &&
+        isOptStr(newData, 'decidedAt', 64) &&
+        isOptStr(newData, 'decidedBy', 160) &&
+        isOptStr(newData, 'customerNotificationHi', 400) &&
+        changed.hasOnly([
+          'status',
+          'currentOrderStatus',
+          'adminRemark',
+          'decidedAt',
+          'decidedBy',
+          'customerNotificationHi',
+          'updatedAt'
+        ]) &&
+        newData.updatedAt == request.time;
+    }
+
+    // =========================================================================
+    // COLLECTION RULES
+    // =========================================================================
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isValidId(uid) && isAdmin();
+    }
+
+    match /customers/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidCustomerProfile(request.resource.data, uid) &&
+        isValidEmailForOwner(request.resource.data.email) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isValidId(uid) &&
+        isOwner(uid) &&
+        isValidCustomerProfile(request.resource.data, uid) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.email == resource.data.email &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName',
+          'mobileNumber',
+          'defaultAddressId',
+          'defaultAddress',
+          'areaMohalla',
+          'city',
+          'gpsLat',
+          'gpsLng',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(uid) && isAdmin();
+
+      // Private saved delivery addresses subcollection
+      match /addresses/{addressId} {
+        allow get, list: if isValidId(uid) && (isOwner(uid) || isAdmin());
+
+        allow create: if isValidId(uid) &&
+          isValidId(addressId) &&
+          isOwner(uid) &&
+          isValidSavedAddress(request.resource.data, uid, addressId) &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time;
+
+        allow update: if isValidId(uid) &&
+          isValidId(addressId) &&
+          isOwner(uid) &&
+          isValidSavedAddress(request.resource.data, uid, addressId) &&
+          request.resource.data.ownerUid == resource.data.ownerUid &&
+          request.resource.data.id == resource.data.id &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.updatedAt == request.time &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'label',
+            'recipientName',
+            'mobileNumber',
+            'fullAddress',
+            'areaMohalla',
+            'city',
+            'postalCode',
+            'gpsLat',
+            'gpsLng',
+            'isDefault',
+            'updatedAt'
+          ]);
+
+        allow delete: if isValidId(uid) && isValidId(addressId) && isOwner(uid);
+      }
+
+      // Private customer orders subcollection (synced across web & Capacitor APK)
+      match /orders/{orderId} {
+        allow get, list: if isValidId(uid) && (isOwner(uid) || isAdmin());
+
+        allow create: if isValidId(uid) &&
+          isValidId(orderId) &&
+          isOwner(uid) &&
+          isValidCustomerOrderCreate(request.resource.data, uid, orderId);
+
+        allow update: if isValidId(uid) &&
+          isValidId(orderId) &&
+          (
+            (isOwner(uid) && isValidCustomerOrderUpdate(request.resource.data, resource.data)) ||
+            (isAdmin() && isValidAdminOrderUpdate(request.resource.data, resource.data))
+          );
+
+        allow delete: if false;
+      }
+    }
+
+    function isValidLivePrice(data, productId) {
+      return data.keys().hasOnly([
+          'productId',
+          'pricePerUnit',
+          'mrpPerUnit',
+          'unit',
+          'updatedAtMs',
+          'updatedAt',
+          'updatedBy'
+        ]) &&
+        data.productId == productId &&
+        data.pricePerUnit is number &&
+        data.pricePerUnit > 0 &&
+        data.pricePerUnit <= 500000 &&
+        data.mrpPerUnit is number &&
+        data.mrpPerUnit >= data.pricePerUnit &&
+        data.mrpPerUnit <= 500000 &&
+        isStr(data.unit, 1, 20) &&
+        data.updatedAtMs is number &&
+        data.updatedAtMs > 0 &&
+        data.updatedAt == request.time &&
+        isOptStr(data, 'updatedBy', 128);
+    }
+
+    function isValidPriceHistoryEntry(data, entryId) {
+      return data.keys().hasOnly([
+          'id',
+          'productId',
+          'productName',
+          'hindiName',
+          'unit',
+          'previousPrice',
+          'newPrice',
+          'previousMrp',
+          'newMrp',
+          'changedAtIso',
+          'changedAtMs',
+          'changedAt',
+          'changedBy',
+          'source',
+          'batchId',
+          'note'
+        ]) &&
+        data.id == entryId &&
+        isValidId(data.productId) &&
+        isStr(data.productName, 1, 200) &&
+        isOptStr(data, 'hindiName', 200) &&
+        isStr(data.unit, 1, 20) &&
+        data.previousPrice is number &&
+        data.previousPrice >= 0 &&
+        data.previousPrice <= 500000 &&
+        data.newPrice is number &&
+        data.newPrice > 0 &&
+        data.newPrice <= 500000 &&
+        isOptNumInRange(data, 'previousMrp', 0, 500000) &&
+        isOptNumInRange(data, 'newMrp', 0, 500000) &&
+        isStr(data.changedAtIso, 8, 64) &&
+        data.changedAtMs is number &&
+        data.changedAtMs > 0 &&
+        data.changedAt == request.time &&
+        isStr(data.changedBy, 1, 160) &&
+        data.source in ['bulk-table', 'excel-import', 'quick-op', 'restore', 'product-edit'] &&
+        isOptStr(data, 'batchId', 128) &&
+        isOptStr(data, 'note', 300);
+    }
+
+    // Public catalog live price overlay (synced to open web tabs & Android APK)
+    // Writes restricted strictly to verified Admin accounts.
+    match /live_prices/{productId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(productId) &&
+        isAdmin() &&
+        isValidLivePrice(request.resource.data, productId);
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // Immutable admin price change audit trail
+    match /price_history/{entryId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(entryId) &&
+        isAdmin() &&
+        isValidPriceHistoryEntry(request.resource.data, entryId);
+      allow update, delete: if false;
+    }
+
+    // Permanent customer order cancellation requests (never deleted)
+    // Customers can create a pending request strictly for their own active order
+    // and read only their own requests. Only verified Admins can approve/reject.
+    match /cancellation_requests/{requestId} {
+      allow get: if isValidId(requestId) &&
+        (isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(requestId) &&
+        isSignedIn() &&
+        isValidCancellationRequestCreate(request.resource.data, requestId);
+      allow update: if isValidId(requestId) &&
+        isAdmin() &&
+        isValidCancellationRequestAdminUpdate(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
+    function isValidDeliveryPartner(data, partnerId) {
+      return data.keys().hasAll([
+          'partnerId',
+          'fullName',
+          'phone',
+          'isActive',
+          'dutyStatus',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'partnerId',
+          'fullName',
+          'phone',
+          'vehicleInfo',
+          'area',
+          'isActive',
+          'dutyStatus',
+          'lastCheckInAt',
+          'lastCheckOutAt',
+          'createdBy',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.partnerId == partnerId &&
+        partnerId.matches('^[A-Z0-9_-]{3,32}$') &&
+        isStr(data.fullName, 1, 120) &&
+        isValidPhone(data.phone) &&
+        data.phone.size() >= 7 &&
+        isOptStr(data, 'vehicleInfo', 120) &&
+        isOptStr(data, 'area', 120) &&
+        data.isActive is bool &&
+        data.dutyStatus in ['on_duty', 'off_duty'] &&
+        isOptStr(data, 'lastCheckInAt', 64) &&
+        isOptStr(data, 'lastCheckOutAt', 64) &&
+        isStr(data.createdBy, 1, 160) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryAttendance(data, recordId) {
+      return data.keys().hasAll([
+          'id',
+          'partnerId',
+          'partnerName',
+          'dateKey',
+          'checkInAt',
+          'checkInAtMs',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'partnerId',
+          'partnerName',
+          'dateKey',
+          'checkInAt',
+          'checkInAtMs',
+          'checkOutAt',
+          'checkOutAtMs',
+          'durationMinutes',
+          'status',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id == recordId &&
+        isValidId(data.partnerId) &&
+        isStr(data.partnerName, 1, 120) &&
+        isStr(data.dateKey, 8, 16) &&
+        isStr(data.checkInAt, 8, 64) &&
+        data.checkInAtMs is number &&
+        data.checkInAtMs > 0 &&
+        isOptStr(data, 'checkOutAt', 64) &&
+        isOptNumInRange(data, 'checkOutAtMs', 0, 9999999999999) &&
+        isOptNumInRange(data, 'durationMinutes', 0, 100000) &&
+        data.status in ['on_duty', 'completed'] &&
+        isOptStr(data, 'note', 300) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Delivery Partner metadata (ZERO credentials/hashes stored in Firestore)
+    // Strictly accessible and writable by verified Main Admin only.
+    match /delivery_partners/{partnerId} {
+      allow get: if isValidId(partnerId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(partnerId) &&
+        isAdmin() &&
+        isValidDeliveryPartner(request.resource.data, partnerId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(partnerId) &&
+        isAdmin() &&
+        isValidDeliveryPartner(request.resource.data, partnerId) &&
+        request.resource.data.partnerId == resource.data.partnerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Delivery Partner attendance records (permanent audit trail, never deleted)
+    // Strictly accessible and writable by verified Main Admin only.
+    match /delivery_attendance/{recordId} {
+      allow get: if isValidId(recordId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(recordId) &&
+        isAdmin() &&
+        isValidDeliveryAttendance(request.resource.data, recordId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(recordId) &&
+        isAdmin() &&
+        isValidDeliveryAttendance(request.resource.data, recordId) &&
+        request.resource.data.id == resource.data.id &&
+        request.resource.data.partnerId == resource.data.partnerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    function isValidDeliveryTracking(data, orderId) {
+      return data.keys().hasAll([
+          'orderId',
+          'partnerId',
+          'partnerName',
+          'orderStatus',
+          'partnerLat',
+          'partnerLng',
+          'isTrackingActive',
+          'lastLocationAt',
+          'lastLocationAtMs',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'orderId',
+          'partnerId',
+          'partnerName',
+          'orderStatus',
+          'partnerLat',
+          'partnerLng',
+          'accuracyMeters',
+          'heading',
+          'speedKmh',
+          'customerLat',
+          'customerLng',
+          'customerAddress',
+          'isTrackingActive',
+          'stopReason',
+          'lastLocationAt',
+          'lastLocationAtMs',
+          'stoppedAt',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.orderId == orderId &&
+        isValidId(data.orderId) &&
+        data.partnerId is string &&
+        data.partnerId.matches('^[A-Z0-9_-]{3,32}$') &&
+        isStr(data.partnerName, 1, 120) &&
+        isValidOrderStatus(data.orderStatus) &&
+        data.partnerLat is number &&
+        data.partnerLat >= -90 &&
+        data.partnerLat <= 90 &&
+        data.partnerLng is number &&
+        data.partnerLng >= -180 &&
+        data.partnerLng <= 180 &&
+        isOptNumInRange(data, 'accuracyMeters', 0, 50000) &&
+        isOptNumInRange(data, 'heading', 0, 360) &&
+        isOptNumInRange(data, 'speedKmh', 0, 300) &&
+        isOptNumInRange(data, 'customerLat', -90, 90) &&
+        isOptNumInRange(data, 'customerLng', -180, 180) &&
+        isOptStr(data, 'customerAddress', 400) &&
+        data.isTrackingActive is bool &&
+        isOptStr(data, 'stopReason', 120) &&
+        isStr(data.lastLocationAt, 8, 64) &&
+        data.lastLocationAtMs is number &&
+        data.lastLocationAtMs > 0 &&
+        isOptStr(data, 'stoppedAt', 64) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Live Delivery Partner GPS tracking (NEVER publicly readable or writable)
+    // Strictly accessible and writable by verified Main Admin only.
+    match /delivery_tracking/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidDeliveryTracking(request.resource.data, orderId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+      allow update: if isValidId(orderId) &&
+        isAdmin() &&
+        isValidDeliveryTracking(request.resource.data, orderId) &&
+        request.resource.data.orderId == resource.data.orderId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Deny all other paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

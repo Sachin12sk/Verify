@@ -1,0 +1,6 @@
+{
+  "name": "VEGIFY — Fresh Vegetable Delivery",
+  "description": "Farm-fresh vegetables, leafy greens, herbs, and organic produce delivered to your doorstep in minutes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
