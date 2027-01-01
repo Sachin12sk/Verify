@@ -356,9 +356,9 @@ export const OrdersDrawer: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] h-full flex flex-col bg-[#FCFCFA] border-l border-[#E6E1D3] shadow-2xl animate-slide-left"
+        className="w-full max-w-[460px] h-dvh flex flex-col bg-[#FCFCFA] border-l border-[#E6E1D3] shadow-2xl animate-slide-left"
       >
-        <div className="px-5 h-16 border-b border-[#E6E1D3] bg-white shrink-0 flex items-center justify-between gap-2">
+        <div className="px-4 sm:px-5 pt-safe min-h-[60px] border-b border-[#E6E1D3] bg-white shrink-0 flex items-center justify-between gap-2">
           <div>
             <h2 className="font-display text-[18px] font-bold text-[#132219]">
               Your orders
@@ -378,7 +378,7 @@ export const OrdersDrawer: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-safe space-y-4">
           {!firebaseUser ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
               <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E9F4EE] border border-[#CBE5D6] text-[#157A45]">

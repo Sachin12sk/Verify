@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import { registerSW } from 'virtual:pwa-register';
+import { isCapacitorNative } from '../services/nativeShell';
 
 const UPDATE_CHECK_INTERVAL_MS = 60 * 60 * 1000; // Check every 60 minutes
 
@@ -11,7 +12,14 @@ export const PWAUpdateBanner: React.FC = () => {
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
 
   useEffect(() => {
-    if (!import.meta.env.PROD || typeof window === 'undefined' || !('serviceWorker' in navigator)) {
+    // Capacitor Android APKs bundle their own web assets and require a new APK/AAB build
+    // for UI/code updates; live Firebase data still syncs automatically. Skip browser SW inside APK.
+    if (
+      !import.meta.env.PROD ||
+      typeof window === 'undefined' ||
+      isCapacitorNative() ||
+      !('serviceWorker' in navigator)
+    ) {
       return;
     }
 
@@ -80,7 +88,7 @@ export const PWAUpdateBanner: React.FC = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-20 md:bottom-5 right-4 left-4 sm:left-auto z-50 sm:max-w-sm rounded-2xl bg-[#132219] text-white border border-white/15 p-3.5 shadow-2xl flex items-start gap-3"
+      className="fixed bottom-[128px] md:bottom-5 right-3 left-3 md:right-4 sm:left-auto z-50 sm:max-w-sm rounded-2xl bg-[#132219] text-white border border-white/15 p-3.5 shadow-2xl flex items-start gap-3"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#157A45] text-white mt-0.5">
         <RefreshCw className={`h-4 w-4 ${isUpdating ? 'animate-spin' : ''}`} strokeWidth={2.2} />

@@ -312,7 +312,7 @@ export const ProductDetailSheet: React.FC = () => {
         {/* Right Column: Dynamic Quantity & Pricing Selector */}
         <div className="flex flex-col flex-1 min-h-0 bg-[#FCFCFA]">
           {/* Scrollable Body */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6">
+          <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6">
             {showAdminConfig ? (
               <AdminBuyingOptionsPanel
                 product={rawProductForAdmin}
@@ -767,7 +767,7 @@ export const ProductDetailSheet: React.FC = () => {
 
           {/* Sticky Final Estimate & Add to Cart Footer */}
           {!showAdminConfig && (
-            <div className="border-t border-[#E6E1D3] bg-white px-5 py-4 pb-safe shrink-0 flex items-center justify-between gap-4">
+            <div className="border-t border-[#E6E1D3] bg-white px-4 sm:px-5 pt-3.5 pb-safe-modal shrink-0 flex items-center justify-between gap-3 sm:gap-4">
               <div className="min-w-0">
                 <div className="text-[11px] font-medium text-[#526058]">
                   Estimated quantity ·{' '}

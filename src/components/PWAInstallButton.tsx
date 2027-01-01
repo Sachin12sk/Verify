@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { HelpCircle, MoreVertical, Share, Smartphone, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { isCapacitorNative } from '../services/nativeShell';
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'mobile-bar' | 'footer';
@@ -13,8 +14,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   const [showGuide, setShowGuide] = useState(false);
   const [dismissNotice, setDismissNotice] = useState(false);
 
-  // Never show any install UI when already running as an installed standalone app
-  if (isInstalled) {
+  // Never show browser install UI when already running as an installed PWA or native APK
+  if (isInstalled || isCapacitorNative()) {
     return null;
   }
 

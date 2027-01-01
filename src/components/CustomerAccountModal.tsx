@@ -287,8 +287,12 @@ export const CustomerAccountModal: React.FC = () => {
         onClick={(e) => e.stopPropagation()}
         className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#FCFCFA] border border-[#E6E1D3] shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden"
       >
+        {/* Mobile grab handle */}
+        <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-white shrink-0">
+          <span className="h-1.5 w-10 rounded-full bg-[#D9D3C3]" />
+        </div>
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E6E1D3] bg-white flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-[#E6E1D3] bg-white flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
             {firebaseUser?.photoURL ? (
               <img
@@ -324,7 +328,7 @@ export const CustomerAccountModal: React.FC = () => {
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5 pb-safe-modal space-y-4">
           {!firebaseUser ? (
             <div className="py-6 text-center space-y-4">
               <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E9F4EE] text-[#157A45]">
@@ -477,6 +481,8 @@ export const CustomerAccountModal: React.FC = () => {
                     </label>
                     <input
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={mobileNumber}
                       onChange={(e) => setMobileNumber(e.target.value)}
                       placeholder="10-digit mobile number"
@@ -601,6 +607,8 @@ export const CustomerAccountModal: React.FC = () => {
                     />
                     <input
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={addrPhone}
                       onChange={(e) => setAddrPhone(e.target.value)}
                       placeholder="10-digit mobile"
@@ -636,6 +644,8 @@ export const CustomerAccountModal: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <input
                       type="text"
+                      inputMode="numeric"
+                      autoComplete="postal-code"
                       value={addrPostal}
                       onChange={(e) => setAddrPostal(e.target.value)}
                       placeholder="Postal code (optional)"

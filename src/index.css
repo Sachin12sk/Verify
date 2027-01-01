@@ -35,11 +35,33 @@ html {
   background-color: var(--surface-canvas);
   color: var(--ink-primary);
   -webkit-tap-highlight-color: transparent;
+  /* Prevents accidental double-tap zoom delay while preserving accessibility text scaling */
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100dvh;
+  overscroll-behavior-y: none;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+input,
+textarea,
+select {
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 120px;
+}
+
+/* Hide bottom tab bar smoothly while soft keyboard is open on mobile */
+.vegify-keyboard-open [data-mobile-bottom-nav='true'],
+.vegify-keyboard-open [data-floating-cart-bar='true'] {
+  transform: translateY(120%);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .font-display {
@@ -50,8 +72,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pb-safe-modal {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.bottom-above-nav {
+  bottom: calc(64px + max(0.5rem, env(safe-area-inset-bottom)));
 }
 
 .no-scrollbar {

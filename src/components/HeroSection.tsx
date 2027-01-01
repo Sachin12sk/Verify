@@ -65,14 +65,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
+    <section className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-3 sm:pt-6">
       {/* Mobile Prominent Bilingual Search Bar */}
-      <div className="md:hidden mb-4">
+      <div className="md:hidden mb-3">
         <SearchBar variant="prominent" />
       </div>
 
       {/* Main Hero Banner (Admin-editable via Banner Management) */}
-      <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[#F5F3EB] border border-[#E6E1D3] min-h-[260px] sm:min-h-[340px] lg:min-h-[390px] flex items-center">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-[28px] bg-[#F5F3EB] border border-[#E6E1D3] min-h-[205px] sm:min-h-[340px] lg:min-h-[390px] flex items-center">
         <img
           src={resolveAssetUrl(heroImage)}
           alt={heroBanner.title}
@@ -87,8 +87,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           className="absolute inset-0 bg-gradient-to-r from-[#F5F3EB] via-[#F5F3EB]/92 to-[#F5F3EB]/15 md:via-[#F5F3EB]/85 md:to-transparent"
         />
 
-        <div className="relative z-10 max-w-xl px-6 py-8 sm:px-10 sm:py-12 lg:px-14">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] sm:text-[13px] font-medium text-[#157A45] mb-3">
+        <div className="relative z-10 max-w-xl px-4 py-5 sm:px-10 sm:py-12 lg:px-14">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] sm:text-[13px] font-medium text-[#157A45] mb-2 sm:mb-3">
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
               <span className="tabular-nums">
@@ -112,20 +112,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           <h1
-            className="font-display font-bold tracking-[-0.025em] text-[#132219] leading-[1.08] mb-3 sm:mb-4"
+            className="font-display font-bold tracking-[-0.025em] text-[#132219] leading-[1.08] mb-2 sm:mb-4"
             style={{
-              fontSize: 'clamp(1.85rem, 3.8vw, 3.35rem)',
+              fontSize: 'clamp(1.55rem, 3.8vw, 3.35rem)',
               textWrap: 'balance',
             }}
           >
             {heroBanner.title}
           </h1>
 
-          <p className="text-[14px] sm:text-[16px] text-[#435249] leading-relaxed max-w-md mb-6">
+          <p className="text-[13px] sm:text-[16px] text-[#435249] leading-snug sm:leading-relaxed max-w-md mb-4 sm:mb-6 line-clamp-2 sm:line-clamp-none">
             {heroBanner.subtitle}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             <button
               type="button"
               onClick={() => {

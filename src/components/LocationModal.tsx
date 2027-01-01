@@ -101,8 +101,12 @@ export const LocationModal: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#FCFCFA] border border-[#E6E1D3] p-5 sm:p-6 shadow-2xl animate-slide-up max-h-[88dvh] overflow-y-auto"
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#FCFCFA] border border-[#E6E1D3] px-4 sm:px-6 pt-3 sm:pt-6 pb-safe-modal shadow-2xl animate-slide-up max-h-[88dvh] overflow-y-auto overscroll-contain"
       >
+        {/* Mobile grab handle */}
+        <div className="sm:hidden pb-2.5 flex justify-center">
+          <span className="h-1.5 w-10 rounded-full bg-[#D9D3C3]" />
+        </div>
         <div className="flex items-center justify-between gap-3 mb-4">
           <div>
             <h2 className="font-display text-[20px] font-bold text-[#132219]">
@@ -249,6 +253,8 @@ export const LocationModal: React.FC = () => {
               </label>
               <input
                 type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
                 value={postalCode}
                 onChange={(e) => setPostalCode(e.target.value)}
                 placeholder="e.g. 560102"

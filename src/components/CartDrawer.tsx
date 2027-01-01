@@ -629,10 +629,10 @@ export const CartDrawer: React.FC = () => {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] h-full flex flex-col bg-[#FCFCFA] shadow-2xl border-l border-[#E6E1D3] animate-slide-left"
+        className="w-full max-w-[460px] h-dvh flex flex-col bg-[#FCFCFA] shadow-2xl border-l border-[#E6E1D3] animate-slide-left"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 h-16 border-b border-[#E6E1D3] shrink-0 bg-white">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 pt-safe min-h-[60px] border-b border-[#E6E1D3] shrink-0 bg-white">
           <div className="flex items-center gap-2.5">
             {(step === 'auth-gate' ||
               step === 'first-profile' ||
@@ -669,7 +669,7 @@ export const CartDrawer: React.FC = () => {
         {/* STEP 4: Honest WhatsApp Confirmation Screen (BEFORE opening WhatsApp) */}
         {step === 'confirm-whatsapp' && preparedOrder ? (
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-5 space-y-4">
               {(() => {
                 const isAfterHoursOrder =
                   preparedOrder.status === 'Awaiting Confirmation' ||
@@ -882,7 +882,7 @@ export const CartDrawer: React.FC = () => {
         ) : step === 'cart' ? (
           /* STEP 1: Basket & Automatic Weight Billing */
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
               {/* Weight-based Delivery & IST Schedule Bar */}
               <div className="rounded-2xl bg-[#E9F4EE] border border-[#D3E8DC] p-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 text-[13px] font-semibold text-[#0F5C33]">
@@ -1160,7 +1160,7 @@ export const CartDrawer: React.FC = () => {
         ) : step === 'auth-gate' ? (
           /* STEP 1B: Mandatory Google Sign-In Gate (Guest Cart Preserved) */
           <div className="flex-1 flex flex-col min-h-0">
-            <div className="flex-1 overflow-y-auto px-5 py-8 flex flex-col items-center justify-center text-center space-y-5">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-8 flex flex-col items-center justify-center text-center space-y-5">
               <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E9F4EE] border border-[#CBE5D6] text-[#157A45]">
                 <ShieldCheck className="h-8 w-8" strokeWidth={1.9} />
               </span>
@@ -1243,7 +1243,7 @@ export const CartDrawer: React.FC = () => {
             onSubmit={handleSaveFirstProfile}
             className="flex-1 flex flex-col min-h-0"
           >
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-5 space-y-4">
               <div className="rounded-2xl bg-[#E9F4EE] border border-[#CBE5D6] p-3.5 space-y-1">
                 <div className="flex items-center gap-1.5 text-[13px] font-bold text-[#0F5C33]">
                   <ShieldCheck className="h-4 w-4 shrink-0" />
@@ -1276,6 +1276,7 @@ export const CartDrawer: React.FC = () => {
                   <input
                     id="first-name"
                     type="text"
+                    autoComplete="name"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
@@ -1293,6 +1294,8 @@ export const CartDrawer: React.FC = () => {
                   <input
                     id="first-phone"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
@@ -1346,6 +1349,7 @@ export const CartDrawer: React.FC = () => {
                   <textarea
                     id="first-address"
                     rows={2}
+                    autoComplete="street-address"
                     required
                     value={fullAddress}
                     onChange={(e) => setFullAddress(e.target.value)}
@@ -1385,7 +1389,7 @@ export const CartDrawer: React.FC = () => {
             onSubmit={handleReviewInvoice}
             className="flex-1 flex flex-col min-h-0"
           >
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
               {/* IST Delivery Timing Notice Banner */}
               <div
                 className={`rounded-2xl border p-3.5 space-y-1 text-[12px] ${
@@ -1542,6 +1546,7 @@ export const CartDrawer: React.FC = () => {
                   <input
                     id="checkout-name"
                     type="text"
+                    autoComplete="name"
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
@@ -1559,6 +1564,8 @@ export const CartDrawer: React.FC = () => {
                   <input
                     id="checkout-phone"
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     required
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
@@ -1611,6 +1618,7 @@ export const CartDrawer: React.FC = () => {
                   <textarea
                     id="checkout-address"
                     rows={2}
+                    autoComplete="street-address"
                     required
                     value={fullAddress}
                     onChange={(e) => setFullAddress(e.target.value)}
@@ -1736,7 +1744,7 @@ export const CartDrawer: React.FC = () => {
         ) : (
           /* STEP 3: Complete Invoice Preview BEFORE Confirming Order */
           <>
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 sm:px-5 py-4 space-y-4">
               <div className="rounded-2xl bg-white border border-[#E6E1D3] p-4 space-y-4">
                 <div className="flex items-start justify-between border-b border-[#EFECE2] pb-3">
                   <div>

@@ -1,0 +1,40 @@
+{
+	"appId": "com.vegify.store",
+	"appName": "VEGIFY",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": false
+	},
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false,
+		"zoomEnabled": false,
+		"loggingBehavior": "production",
+		"backgroundColor": "#157A45"
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 1200,
+			"launchAutoHide": true,
+			"launchFadeOutDuration": 220,
+			"backgroundColor": "#157A45",
+			"androidSplashResourceName": "splash",
+			"androidScaleType": "CENTER_CROP",
+			"showSpinner": false,
+			"splashFullScreen": true,
+			"splashImmersive": false
+		},
+		"StatusBar": {
+			"style": "DARK",
+			"backgroundColor": "#157A45",
+			"overlaysWebView": false
+		},
+		"Keyboard": {
+			"resize": "body",
+			"style": "LIGHT",
+			"resizeOnFullScreen": true
+		}
+	}
+}

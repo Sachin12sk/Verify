@@ -14,11 +14,13 @@ import { FreshImage } from './FreshImage';
 interface SearchBarProps {
   variant?: 'header' | 'prominent';
   placeholder?: string;
+  autoFocus?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   variant = 'header',
   placeholder = 'Search "आलू", "Potato", "धनिया", "Coriander"...',
+  autoFocus = false,
 }) => {
   const {
     products,
@@ -120,6 +122,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         <input
           ref={inputRef}
           type="search"
+          enterKeyHint="search"
+          autoFocus={autoFocus}
           value={searchQuery}
           onFocus={() => setIsOpen(true)}
           onChange={(e) => {

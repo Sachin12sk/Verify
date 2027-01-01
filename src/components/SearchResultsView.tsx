@@ -45,7 +45,7 @@ export const SearchResultsView: React.FC = () => {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-7 pb-10 animate-fade-in">
+    <section className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-3.5 sm:pt-7 pb-10 animate-fade-in">
       {/* Keep prominent search bar accessible on mobile during results */}
       <div className="md:hidden mb-4">
         <SearchBar variant="prominent" />
@@ -96,7 +96,7 @@ export const SearchResultsView: React.FC = () => {
 
       {searchMatches.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
             {visibleMatches.map(({ product }) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -153,7 +153,7 @@ export const SearchResultsView: React.FC = () => {
               <h3 className="font-display text-[18px] sm:text-[22px] font-bold text-[#132219] mb-4">
                 You might be looking for
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-5">
                 {didYouMean.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}

@@ -37,20 +37,20 @@ export const CategoryRail: React.FC = () => {
   return (
     <section
       id="categories"
-      className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 scroll-mt-20"
+      className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 scroll-mt-20"
     >
-      <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
+      <div className="flex items-end justify-between gap-4 mb-3 sm:mb-5">
         <div>
-          <h2 className="font-display text-[20px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
+          <h2 className="font-display text-[19px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
             Shop by category
           </h2>
-          <p className="text-[13px] sm:text-[14px] text-[#526058] mt-0.5">
+          <p className="text-[12.5px] sm:text-[14px] text-[#526058] mt-0.5">
             Explore curated farm produce sorted for everyday cooking.
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-4">
         {categories.map((category) => {
           const count = getProductsByCategory(category.id).length;
           return (
@@ -58,9 +58,9 @@ export const CategoryRail: React.FC = () => {
               key={category.id}
               type="button"
               onClick={() => openCategoryPage(category.id)}
-              className="group flex flex-col text-left rounded-2xl bg-[#F5F3EB] border border-[#E6E1D3] p-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ECE8DA] hover:shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#157A45]"
+              className="group flex flex-col text-center sm:text-left rounded-2xl bg-[#F5F3EB] border border-[#E6E1D3] p-2 sm:p-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#ECE8DA] hover:shadow-sm active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#157A45]"
             >
-              <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-white mb-2.5">
+              <div className="w-full aspect-square sm:aspect-[4/3] rounded-xl overflow-hidden bg-white mb-2 sm:mb-2.5">
                 <FreshImage
                   image={category.image}
                   className="h-full w-full"
@@ -68,13 +68,15 @@ export const CategoryRail: React.FC = () => {
                 />
               </div>
               <div className="px-0.5 pb-0.5 mt-auto">
-                <div className="flex items-center gap-1.5">
-                  <CategoryIcon iconKey={category.iconKey} />
-                  <span className="font-display text-[13px] sm:text-[14px] font-bold text-[#132219] leading-tight truncate">
+                <div className="flex items-center justify-center sm:justify-start gap-1 sm:gap-1.5">
+                  <span className="hidden sm:inline-flex">
+                    <CategoryIcon iconKey={category.iconKey} />
+                  </span>
+                  <span className="font-display text-[12px] sm:text-[14px] font-bold text-[#132219] leading-tight line-clamp-1 sm:truncate">
                     {category.shortLabel}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#526058] mt-0.5 tabular-nums pl-5">
+                <div className="text-[10px] sm:text-[11px] text-[#526058] mt-0.5 tabular-nums sm:pl-5">
                   {count} {count === 1 ? 'item' : 'items'}
                 </div>
               </div>

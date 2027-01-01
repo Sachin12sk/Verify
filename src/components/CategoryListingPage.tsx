@@ -78,7 +78,7 @@ export const CategoryListingPage: React.FC<CategoryListingPageProps> = ({
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 pb-8 animate-fade-in">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-3.5 sm:pt-6 pb-8 animate-fade-in">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-[12px] sm:text-[13px] text-[#526058] mb-4">
         <button
@@ -117,7 +117,7 @@ export const CategoryListingPage: React.FC<CategoryListingPageProps> = ({
       </div>
 
       {/* Quick Category Switcher */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div className="flex items-center gap-2 overflow-x-auto overscroll-x-contain no-scrollbar pb-2 mb-4 -mx-3 px-3 sm:mx-0 sm:px-0">
         {categories.map((cat) => {
           const isCurrent = cat.id === categoryId;
           return (
@@ -191,7 +191,7 @@ export const CategoryListingPage: React.FC<CategoryListingPageProps> = ({
       {/* Product Grid */}
       {displayedProducts.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-5">
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -7,3 +7,14 @@ coverage/
 .env*
 !.env.example
 .data/
+# Android signing secrets & local SDK/build artifacts
+android/keystore.properties
+android/local.properties
+*.jks
+*.keystore
+android/app/release/
+android/app/build/
+android/build/
+android/.gradle/
+android/captures/
+

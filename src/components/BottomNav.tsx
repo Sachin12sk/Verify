@@ -33,33 +33,54 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onSelectTab }) => {
     {
       id: 'home',
       label: 'Home',
-      icon: <Home className="h-[21px] w-[21px]" strokeWidth={resolvedActive === 'home' ? 2.4 : 1.9} />,
+      icon: (
+        <Home
+          className="h-[21px] w-[21px]"
+          strokeWidth={resolvedActive === 'home' ? 2.5 : 1.9}
+        />
+      ),
     },
     {
       id: 'categories',
       label: 'Categories',
-      icon: <Grid2x2 className="h-[21px] w-[21px]" strokeWidth={resolvedActive === 'categories' ? 2.4 : 1.9} />,
+      icon: (
+        <Grid2x2
+          className="h-[21px] w-[21px]"
+          strokeWidth={resolvedActive === 'categories' ? 2.5 : 1.9}
+        />
+      ),
     },
     {
       id: 'cart',
       label: 'Cart',
-      icon: <ShoppingBag className="h-[21px] w-[21px]" strokeWidth={resolvedActive === 'cart' ? 2.4 : 1.9} />,
+      icon: (
+        <ShoppingBag
+          className="h-[21px] w-[21px]"
+          strokeWidth={resolvedActive === 'cart' ? 2.5 : 1.9}
+        />
+      ),
       badge: cartCount,
     },
     {
       id: 'orders',
       label: 'Orders',
-      icon: <PackageCheck className="h-[21px] w-[21px]" strokeWidth={resolvedActive === 'orders' ? 2.4 : 1.9} />,
+      icon: (
+        <PackageCheck
+          className="h-[21px] w-[21px]"
+          strokeWidth={resolvedActive === 'orders' ? 2.5 : 1.9}
+        />
+      ),
       badge: visibleOrdersCount > 0 ? visibleOrdersCount : undefined,
     },
   ];
 
   return (
     <nav
+      data-mobile-bottom-nav="true"
       aria-label="Mobile navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6E1D3] bg-[#FCFCFA]/95 backdrop-blur-md pb-safe"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6E1D3] bg-[#FCFCFA]/96 backdrop-blur-md pb-safe transition-all duration-200"
     >
-      <div className="grid grid-cols-4 h-[58px] max-w-lg mx-auto">
+      <div className="grid grid-cols-4 h-[56px] max-w-lg mx-auto">
         {tabs.map((tab) => {
           const active = resolvedActive === tab.id;
           return (
@@ -68,11 +89,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onSelectTab }) => {
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#157A45] ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 min-h-[48px] transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#157A45] cursor-pointer ${
                 active ? 'text-[#157A45]' : 'text-[#526058] hover:text-[#132219]'
               }`}
             >
-              <span className="relative">
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-8 rounded-b-full bg-[#157A45]"
+                />
+              )}
+              <span className="relative mt-0.5">
                 {tab.icon}
                 {typeof tab.badge === 'number' && tab.badge > 0 && (
                   <span
@@ -86,7 +113,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onSelectTab }) => {
                   </span>
                 )}
               </span>
-              <span className={`text-[11px] leading-tight whitespace-nowrap ${active ? 'font-bold' : 'font-medium'}`}>
+              <span
+                className={`text-[10.5px] leading-tight whitespace-nowrap ${
+                  active ? 'font-bold' : 'font-medium'
+                }`}
+              >
                 {tab.label}
               </span>
             </button>

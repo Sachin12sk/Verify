@@ -1,7 +1,16 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { AppBootScreen } from './components/AppBootScreen';
 import { BottomNav } from './components/BottomNav';
 import { CategoryRail } from './components/CategoryRail';
+import { FloatingCartBar } from './components/FloatingCartBar';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
@@ -13,6 +22,12 @@ import { ToastContainer } from './components/ToastContainer';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { COLLECTION_META } from './data/catalog';
+import {
+  exitCapacitorApp,
+  installKeyboardViewportHelper,
+  subscribeCapacitorBackButton,
+  subscribeCapacitorLifecycle,
+} from './services/nativeShell';
 import { MobileTab } from './types/store';
 
 // Code-split heavy Admin console (keeps recharts, xlsx & 14 admin views out of customer bundle)
@@ -70,13 +85,15 @@ function getAppRouteMode(): 'store' | 'admin' | 'delivery' {
 const StorefrontShell: React.FC<{
   onOpenAdminLogin: () => void;
   onOpenDeliveryLogin: () => void;
-}> = ({ onOpenAdminLogin, onOpenDeliveryLogin }) => {
+  onRegisterBackHandler: (fn: (() => boolean) | null) => void;
+}> = ({ onOpenAdminLogin, onOpenDeliveryLogin, onRegisterBackHandler }) => {
   const {
     view,
     goHome,
     openCategoryPage,
     openCollectionPage,
     searchQuery,
+    setSearchQuery,
     getProductsByCollection,
     setMobileTab,
     isCartOpen,
@@ -84,10 +101,15 @@ const StorefrontShell: React.FC<{
     isOrdersOpen,
     setIsOrdersOpen,
     isLocationOpen,
+    setIsLocationOpen,
     isSettingsOpen,
+    setIsSettingsOpen,
     activeProduct,
+    setActiveProduct,
+    refreshSchedule,
   } = useStore();
-  const { isAccountOpen } = useAuth();
+  const { isAccountOpen, setIsAccountOpen } = useAuth();
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const popularProducts = useMemo(
     () => getProductsByCollection('popular'),
@@ -106,6 +128,82 @@ const StorefrontShell: React.FC<{
     [getProductsByCollection]
   );
 
+  // Sync Capacitor foreground resume with live IST delivery schedule checks
+  useEffect(() => {
+    return subscribeCapacitorLifecycle(() => {
+      refreshSchedule();
+      document.dispatchEvent(new Event('vegify:app-resume'));
+    });
+  }, [refreshSchedule]);
+
+  // Register Android hardware back button priority handler
+  useEffect(() => {
+    onRegisterBackHandler(() => {
+      if (activeProduct) {
+        setActiveProduct(null);
+        return true;
+      }
+      if (isLocationOpen) {
+        setIsLocationOpen(false);
+        return true;
+      }
+      if (isAccountOpen) {
+        setIsAccountOpen(false);
+        return true;
+      }
+      if (isSettingsOpen) {
+        setIsSettingsOpen(false);
+        return true;
+      }
+      if (isCartOpen) {
+        setIsCartOpen(false);
+        return true;
+      }
+      if (isOrdersOpen) {
+        setIsOrdersOpen(false);
+        return true;
+      }
+      if (mobileSearchOpen) {
+        setMobileSearchOpen(false);
+        return true;
+      }
+      if (searchQuery.trim().length > 0) {
+        setSearchQuery('');
+        return true;
+      }
+      if (view.kind !== 'home') {
+        goHome();
+        return true;
+      }
+      return false;
+    });
+    return () => onRegisterBackHandler(null);
+  }, [
+    onRegisterBackHandler,
+    activeProduct,
+    setActiveProduct,
+    isLocationOpen,
+    setIsLocationOpen,
+    isAccountOpen,
+    setIsAccountOpen,
+    isSettingsOpen,
+    setIsSettingsOpen,
+    isCartOpen,
+    setIsCartOpen,
+    isOrdersOpen,
+    setIsOrdersOpen,
+    mobileSearchOpen,
+    searchQuery,
+    setSearchQuery,
+    view.kind,
+    goHome,
+  ]);
+
+  const handleGoHome = useCallback(() => {
+    setMobileSearchOpen(false);
+    goHome();
+  }, [goHome]);
+
   const scrollToPopular = useCallback(() => {
     if (view.kind !== 'home') {
       goHome();
@@ -119,6 +217,7 @@ const StorefrontShell: React.FC<{
 
   const handleMobileTab = useCallback(
     (tab: MobileTab) => {
+      setMobileSearchOpen(false);
       setMobileTab(tab);
       if (tab === 'home') {
         goHome();
@@ -145,7 +244,11 @@ const StorefrontShell: React.FC<{
 
   return (
     <div className="min-h-dvh flex flex-col bg-[#FCFCFA] text-[#132219]">
-      <Header onGoHome={goHome} />
+      <Header
+        onGoHome={handleGoHome}
+        mobileSearchOpen={mobileSearchOpen}
+        onToggleMobileSearch={setMobileSearchOpen}
+      />
 
       <main className="flex-1">
         {isSearching ? (
@@ -229,6 +332,8 @@ const StorefrontShell: React.FC<{
         onOpenDeliveryLogin={onOpenDeliveryLogin}
       />
 
+      <FloatingCartBar />
+
       <BottomNav onSelectTab={handleMobileTab} />
 
       {/* Lazy-mounted interactive overlays — zero cost until opened */}
@@ -245,9 +350,16 @@ const StorefrontShell: React.FC<{
 };
 
 const RootRouter: React.FC = () => {
+  const { showToast } = useStore();
   const [routeMode, setRouteMode] = useState<'store' | 'admin' | 'delivery'>(() =>
     getAppRouteMode()
   );
+  const storeBackHandlerRef = useRef<(() => boolean) | null>(null);
+  const lastBackPressRef = useRef<number>(0);
+
+  const registerStoreBackHandler = useCallback((fn: (() => boolean) | null) => {
+    storeBackHandlerRef.current = fn;
+  }, []);
 
   useEffect(() => {
     const sync = () => setRouteMode(getAppRouteMode());
@@ -277,6 +389,25 @@ const RootRouter: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  useEffect(() => {
+    return subscribeCapacitorBackButton(() => {
+      if (routeMode === 'admin' || routeMode === 'delivery') {
+        exitToStore();
+        return;
+      }
+      if (storeBackHandlerRef.current?.()) {
+        return;
+      }
+      const now = Date.now();
+      if (now - lastBackPressRef.current < 2000) {
+        exitCapacitorApp();
+      } else {
+        lastBackPressRef.current = now;
+        showToast('Press back again to exit VEGIFY', 'info');
+      }
+    });
+  }, [routeMode, exitToStore, showToast]);
+
   return (
     <>
       {routeMode === 'admin' ? (
@@ -291,6 +422,7 @@ const RootRouter: React.FC = () => {
         <StorefrontShell
           onOpenAdminLogin={openAdminLogin}
           onOpenDeliveryLogin={openDeliveryLogin}
+          onRegisterBackHandler={registerStoreBackHandler}
         />
       )}
       <OfflineIndicator />
@@ -306,14 +438,18 @@ export default function App() {
   useEffect(() => {
     const onQuotaExceeded = () => setMapsQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
-    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    const cleanupKeyboard = installKeyboardViewportHelper();
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+      cleanupKeyboard();
+    };
   }, []);
 
   return (
     <StoreProvider>
       <AuthProvider>
         {mapsQuotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 pt-safe pb-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
             <span>
               Google Maps Platform quota reached. If you are the app owner, visit{' '}
               <a

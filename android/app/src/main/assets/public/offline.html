@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#157A45" />
+    <title>VEGIFY — You are offline</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: #fcfcfa;
+        color: #132219;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 400px;
+        background: #ffffff;
+        border: 1px solid #e6e1d3;
+        border-radius: 24px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 12px 32px rgba(19, 34, 25, 0.08);
+      }
+      .logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+      .logo-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: #157a45;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .logo-text {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #132219;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        font-weight: 700;
+        color: #132219;
+      }
+      p {
+        margin: 0 0 10px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: #526058;
+      }
+      .hindi {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #f5f3eb;
+        border: 1px solid #e6e1d3;
+        font-size: 13px;
+        line-height: 1.55;
+        color: #435249;
+      }
+      .note {
+        margin-top: 14px;
+        font-size: 12px;
+        color: #0f5c33;
+        background: #e9f4ee;
+        border-radius: 12px;
+        padding: 10px 12px;
+      }
+      button {
+        margin-top: 18px;
+        width: 100%;
+        height: 46px;
+        border: 0;
+        border-radius: 14px;
+        background: #157a45;
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <div class="logo">
+        <span class="logo-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <path d="M9.5 11.2L15.4 22.8C15.7 23.3 16.3 23.3 16.6 22.8L22.5 11.2" stroke="#FCFCFA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 14.4C16 10.7 18.6 8.3 22.1 8.4C22 11.9 19.6 14.4 16 14.4Z" fill="#CBEAD7" />
+          </svg>
+        </span>
+        <span class="logo-text">VEGIFY</span>
+      </div>
+      <h1>You are offline</h1>
+      <p>No internet connection right now. Please reconnect to see live vegetable prices and place orders.</p>
+      <div class="hindi">
+        इंटरनेट कनेक्शन उपलब्ध नहीं है। ताज़ा भाव देखने और ऑर्डर करने के लिए कृपया दोबारा कनेक्ट करें।
+      </div>
+      <div class="note">
+        Your saved cart is safe. Final prices &amp; stock are verified live before checkout.
+      </div>
+      <button type="button" onclick="window.location.reload()">Try Again / फिर से कोशिश करें</button>
+    </main>
+  </body>
+</html>

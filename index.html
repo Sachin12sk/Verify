@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#157A45" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,22 +32,15 @@
   </head>
   <body class="bg-[#FCFCFA] text-[#132219] antialiased selection:bg-[#D8EFE2] selection:text-[#0F4F2D]">
     <div id="root">
-      <div style="min-height:100dvh;background:#FCFCFA;font-family:system-ui,-apple-system,sans-serif;color:#132219;">
-        <div style="height:64px;border-bottom:1px solid #E6E1D3;background:#FCFCFA;display:flex;align-items:center;padding:0 20px;">
-          <span style="display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:19px;letter-spacing:-0.02em;color:#157A45;">
-            <span style="width:28px;height:28px;border-radius:9px;background:#157A45;display:inline-block;"></span>
-            VEGIFY
-          </span>
+      <div style="min-height:100dvh;background:#157A45;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom));font-family:system-ui,-apple-system,sans-serif;color:#FCFCFA;text-align:center;">
+        <div style="width:68px;height:68px;border-radius:20px;background:rgba(255,255,255,0.14);display:flex;align-items:center;justify-content:center;margin-bottom:14px;">
+          <svg width="42" height="42" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M9.5 11.2L15.4 22.8C15.7 23.3 16.3 23.3 16.6 22.8L22.5 11.2" stroke="#FCFCFA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 14.4C16 10.7 18.6 8.3 22.1 8.4C22 11.9 19.6 14.4 16 14.4Z" fill="#CBEAD7" />
+          </svg>
         </div>
-        <div style="max-width:1280px;margin:0 auto;padding:24px 16px;">
-          <div style="height:260px;border-radius:24px;background:#F5F3EB;border:1px solid #E6E1D3;"></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin-top:24px;">
-            <div style="height:210px;border-radius:16px;background:#F5F3EB;"></div>
-            <div style="height:210px;border-radius:16px;background:#F5F3EB;"></div>
-            <div style="height:210px;border-radius:16px;background:#F5F3EB;"></div>
-            <div style="height:210px;border-radius:16px;background:#F5F3EB;"></div>
-          </div>
-        </div>
+        <div style="font-size:28px;font-weight:700;letter-spacing:-0.03em;line-height:1.1;">VEGIFY</div>
+        <div style="font-size:13px;color:rgba(252,252,250,0.82);margin-top:6px;">Farm-fresh vegetables, delivered fast</div>
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
