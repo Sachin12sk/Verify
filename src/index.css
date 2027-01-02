@@ -35,18 +35,27 @@ html {
   background-color: var(--surface-canvas);
   color: var(--ink-primary);
   -webkit-tap-highlight-color: transparent;
-  /* Prevents accidental double-tap zoom delay while preserving accessibility text scaling */
+  /* Prevents accidental double-tap zoom without blocking pinch inside opted-in maps or system font scaling */
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
   overflow-x: clip;
-  min-height: 100dvh;
+  overscroll-behavior-x: none;
   overscroll-behavior-y: none;
+  min-height: 100dvh;
+  max-width: 100%;
+  touch-action: manipulation;
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
+}
+
+/* Explicitly preserve native pinch/pan gestures inside interactive maps (e.g. Live Delivery Tracking) */
+[data-allow-pinch-zoom='true'] {
+  touch-action: auto;
 }
 
 input,
@@ -54,6 +63,15 @@ textarea,
 select {
   scroll-margin-top: 96px;
   scroll-margin-bottom: 120px;
+}
+
+/* Prevent mobile browser auto-zoom on input focus while respecting larger Android system font sizes */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
 }
 
 /* Hide bottom tab bar smoothly while soft keyboard is open on mobile */

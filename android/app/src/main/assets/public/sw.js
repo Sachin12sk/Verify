@@ -85,13 +85,13 @@ define(['./workbox-e199cb62'], (function (workbox) { 'use strict';
     "revision": "10e55d0a63b27c0dc56cc029f88f0e53"
   }, {
     "url": "index.html",
-    "revision": "09a43212c4e4da878cd07dd011270380"
+    "revision": "ed271fd80771d10df0d23ab9684e09d9"
   }, {
     "url": "icon.svg",
     "revision": "148519f661ffec47ac446660d83e6aec"
   }, {
     "url": "404.html",
-    "revision": "09a43212c4e4da878cd07dd011270380"
+    "revision": "ed271fd80771d10df0d23ab9684e09d9"
   }, {
     "url": "assets/vendor-react-207E9svJ.js",
     "revision": null
@@ -108,10 +108,10 @@ define(['./workbox-e199cb62'], (function (workbox) { 'use strict';
     "url": "assets/realtimeClient-D5u9Sh0P.js",
     "revision": null
   }, {
-    "url": "assets/index-DiaTOuIX.js",
+    "url": "assets/index-D35d80dA.js",
     "revision": null
   }, {
-    "url": "assets/index-D1HvWq10.css",
+    "url": "assets/index-BzQmFOFV.css",
     "revision": null
   }, {
     "url": "assets/geolocationService-BOyuNHm9.js",
@@ -123,46 +123,46 @@ define(['./workbox-e199cb62'], (function (workbox) { 'use strict';
     "url": "assets/StoreContext-D2tuIRYf.js",
     "revision": null
   }, {
-    "url": "assets/SearchResultsView-CcmkiJ4M.js",
+    "url": "assets/SearchResultsView-BEO-FPPc.js",
     "revision": null
   }, {
-    "url": "assets/ProductDetailSheet-B5X7Gqz1.js",
+    "url": "assets/ProductDetailSheet-Bc5taD2e.js",
     "revision": null
   }, {
-    "url": "assets/OrdersDrawer-CuBn9vjS.js",
+    "url": "assets/OrdersDrawer-DBh8R8Iw.js",
     "revision": null
   }, {
-    "url": "assets/LocationModal-BFgMf7e9.js",
+    "url": "assets/LocationModal-Dc9o-9aH.js",
     "revision": null
   }, {
-    "url": "assets/DeliveryPartnerPanel-BSmwOa3w.js",
+    "url": "assets/DeliveryPartnerPanel-DhlwQX5d.js",
     "revision": null
   }, {
-    "url": "assets/CustomerAccountModal-DJtCgsTn.js",
+    "url": "assets/CustomerAccountModal-CQDwNtf_.js",
     "revision": null
   }, {
-    "url": "assets/CategoryListingPage-CYyBQ0k8.js",
+    "url": "assets/CategoryListingPage-BHP4o7cY.js",
     "revision": null
   }, {
-    "url": "assets/CartDrawer-BO5eRBGk.js",
+    "url": "assets/CartDrawer-B36wUFfJ.js",
     "revision": null
   }, {
-    "url": "assets/AdminReportsSection-ELx9EI-F.js",
+    "url": "assets/AdminReportsSection-VODbECpe.js",
     "revision": null
   }, {
-    "url": "assets/AdminLiveTrackingSection-lsr5X8M5.js",
+    "url": "assets/AdminLiveTrackingSection-Dxkqyxiu.js",
     "revision": null
   }, {
-    "url": "assets/AdminDeliveryPartnersSection-o9e12f13.js",
+    "url": "assets/AdminDeliveryPartnersSection-CAZav1e4.js",
     "revision": null
   }, {
-    "url": "assets/AdminDashboard-CZ3pnboM.js",
+    "url": "assets/AdminDashboard-VDtz37Tn.js",
     "revision": null
   }, {
-    "url": "assets/AdminBulkPriceManager-D0OQ_kM8.js",
+    "url": "assets/AdminBulkPriceManager-DabigMy9.js",
     "revision": null
   }, {
-    "url": "assets/AdminAppUpdateSection-B5p-G95h.js",
+    "url": "assets/AdminAppUpdateSection-B0-pDFRZ.js",
     "revision": null
   }, {
     "url": "pwa-maskable-512x512.png",

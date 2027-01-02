@@ -299,7 +299,10 @@ export const AdminLiveTrackingSection: React.FC<AdminLiveTrackingSectionProps> =
               </p>
             </div>
           ) : (
-            <div className="h-[460px] w-full relative">
+            <div
+              data-allow-pinch-zoom="true"
+              className="h-[460px] w-full relative"
+            >
               <APIProvider apiKey={MAPS_API_KEY} region="IN" language="en">
                 <GoogleMap
                   defaultCenter={initialCenter}
