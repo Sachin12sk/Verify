@@ -13,6 +13,12 @@ interface CapacitorPluginApp {
     handler: (data?: Record<string, unknown>) => void
   ) => Promise<{ remove: () => Promise<void> | void }> | { remove: () => Promise<void> | void };
   exitApp?: () => Promise<void> | void;
+  getInfo?: () => Promise<{
+    name?: string;
+    id?: string;
+    build?: string;
+    version?: string;
+  }>;
 }
 
 interface CapacitorPluginSplashScreen {
@@ -87,6 +93,62 @@ export function configureNativeShellOnBoot(): void {
   } catch {
     // Non-fatal if SplashScreen plugin is not installed
   }
+}
+
+export interface InstalledNativeAppInfo {
+  versionName: string;
+  versionCode: number;
+  packageId: string;
+  platform: AppRuntimePlatform;
+}
+
+/**
+ * Reads the installed app's versionName/versionCode from Capacitor App plugin
+ * when running as a native Android/iOS APK, falling back to Vite build constants.
+ */
+export async function getInstalledAppInfo(): Promise<InstalledNativeAppInfo> {
+  const platform = getAppRuntimePlatform();
+  const fallbackVersionName =
+    typeof __APP_VERSION__ !== 'undefined' && __APP_VERSION__ ? __APP_VERSION__ : '1.0.0';
+  const fallbackVersionCode =
+    typeof __APP_VERSION_CODE__ !== 'undefined' &&
+    Number.isInteger(__APP_VERSION_CODE__) &&
+    __APP_VERSION_CODE__ >= 1
+      ? __APP_VERSION_CODE__
+      : 1;
+
+  if (isCapacitorNative()) {
+    const cap = getCapacitor();
+    const getInfo = cap?.Plugins?.App?.getInfo;
+    if (typeof getInfo === 'function') {
+      try {
+        const info = await getInfo();
+        const parsedBuild = Number.parseInt(String(info?.build ?? ''), 10);
+        const versionCode =
+          Number.isInteger(parsedBuild) && parsedBuild >= 1
+            ? parsedBuild
+            : fallbackVersionCode;
+        const versionName =
+          typeof info?.version === 'string' && info.version.trim()
+            ? info.version.trim()
+            : fallbackVersionName;
+        const packageId =
+          typeof info?.id === 'string' && info.id.trim()
+            ? info.id.trim()
+            : 'com.vegify.store';
+        return { versionName, versionCode, packageId, platform };
+      } catch {
+        // Fall back to Vite build-time constants if native bridge fails
+      }
+    }
+  }
+
+  return {
+    versionName: fallbackVersionName,
+    versionCode: fallbackVersionCode,
+    packageId: 'com.vegify.store',
+    platform,
+  };
 }
 
 export function exitCapacitorApp(): void {

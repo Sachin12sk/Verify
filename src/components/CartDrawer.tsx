@@ -26,6 +26,7 @@ import {
   Truck,
   X,
 } from 'lucide-react';
+import { useAppUpdate } from '../context/AppUpdateContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import {
@@ -44,7 +45,11 @@ import {
   formatPaymentLabel,
   formatWeightKg,
 } from '../services/whatsappOrder';
-import { PriceChangedError, storeApi } from '../services/apiClient';
+import {
+  AppUpdateRequiredError,
+  PriceChangedError,
+  storeApi,
+} from '../services/apiClient';
 import { SavedCustomerAddress } from '../types/customer';
 import {
   CartPriceChange,
@@ -110,6 +115,11 @@ export const CartDrawer: React.FC = () => {
     recordOrderInFirestore,
     markOrderWaInFirestore,
   } = useAuth();
+  const {
+    isForceUpdateBlocked,
+    recheckNow: recheckAppUpdateNow,
+    applyServerUpdateRequirement,
+  } = useAppUpdate();
 
   const [step, setStep] = useState<DrawerStep>('cart');
   const [promoInput, setPromoInput] = useState('');
@@ -451,6 +461,16 @@ export const CartDrawer: React.FC = () => {
     const digits = customerPhone.replace(/\D/g, '').slice(-10);
     setIsPlacingOrder(true);
     try {
+      // Security Gate: re-check Android app version before confirming any new order
+      const updateCheck = await recheckAppUpdateNow();
+      if (updateCheck.isBlocked) {
+        showToast(
+          'VEGIFY ऐप अपडेट करना जरूरी है। जब तक आप ऐप अपडेट नहीं करेंगे, नया ऑर्डर कन्फर्म नहीं होगा।',
+          'error'
+        );
+        return;
+      }
+
       // Pre-confirm authoritative server prices & stock before creating an order
       const checkPayload = cartLines.map((line) => ({
         productId: line.product.id,
@@ -538,6 +558,15 @@ export const CartDrawer: React.FC = () => {
       setCopiedMessage(false);
       setStep('confirm-whatsapp');
     } catch (err) {
+      if (err instanceof AppUpdateRequiredError) {
+        applyServerUpdateRequirement(err.updateConfig);
+        showToast(
+          err.message ||
+            'VEGIFY ऐप अपडेट करना जरूरी है। कृपया ऐप अपडेट करें।',
+          'error'
+        );
+        return;
+      }
       if (err instanceof PriceChangedError && err.changes.length > 0) {
         setPendingPriceChanges(err.changes);
         showToast(
@@ -2001,15 +2030,21 @@ export const CartDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={handleConfirmPrepareOrder}
-                disabled={isPlacingOrder || pendingPriceChanges.length > 0}
+                disabled={
+                  isPlacingOrder ||
+                  isForceUpdateBlocked ||
+                  pendingPriceChanges.length > 0
+                }
                 className="w-full h-12 rounded-xl bg-[#157A45] text-white text-[14px] font-semibold hover:bg-[#0F5C33] disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] transition-all cursor-pointer shadow-sm shadow-[#157A45]/20 flex items-center justify-center gap-2 tabular-nums"
               >
                 <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
-                {isPlacingOrder
-                  ? 'Checking prices & saving...'
-                  : pendingPriceChanges.length > 0
-                  ? 'Review updated prices above'
-                  : `Confirm order · ${formatRupees(grandTotal)}`}
+                {isForceUpdateBlocked
+                  ? 'ऐप अपडेट जरूरी है · Update Required'
+                  : isPlacingOrder
+                    ? 'Checking prices & saving...'
+                    : pendingPriceChanges.length > 0
+                      ? 'Review updated prices above'
+                      : `Confirm order · ${formatRupees(grandTotal)}`}
               </button>
               <button
                 type="button"

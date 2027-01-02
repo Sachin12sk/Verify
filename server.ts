@@ -143,6 +143,98 @@ interface StoreDatabase {
   deliveryAttendance: Array<Record<string, unknown>>;
   deliveryTracking: Record<string, Record<string, unknown>>;
   settings: Record<string, unknown> | null;
+  appUpdateConfig: ServerAppUpdateConfig;
+}
+
+interface ServerAppUpdateConfig {
+  latestVersionName: string;
+  latestVersionCode: number;
+  minimumSupportedVersionCode: number;
+  apkDownloadUrl: string;
+  updateNoticeTitle: string;
+  updateNoticeMessage: string;
+  forceUpdateEnabled: boolean;
+  optionalUpdateEnabled: boolean;
+  updatedAt?: string;
+  updatedBy?: string;
+}
+
+const DEFAULT_SERVER_APP_UPDATE_TITLE_HI = 'VEGIFY ऐप अपडेट करना जरूरी है';
+const DEFAULT_SERVER_APP_UPDATE_MESSAGE_HI =
+  'आप VEGIFY का पुराना वर्जन इस्तेमाल कर रहे हैं। बेहतर अनुभव, नए फीचर्स और सुरक्षित ऑर्डर के लिए कृपया अपना ऐप अपडेट करें। जब तक आप ऐप अपडेट नहीं करेंगे, आप नया ऑर्डर कन्फर्म नहीं कर पाएँगे।';
+
+function defaultAppUpdateConfig(): ServerAppUpdateConfig {
+  return {
+    latestVersionName: '1.0.0',
+    latestVersionCode: 1,
+    minimumSupportedVersionCode: 1,
+    apkDownloadUrl: '',
+    updateNoticeTitle: DEFAULT_SERVER_APP_UPDATE_TITLE_HI,
+    updateNoticeMessage: DEFAULT_SERVER_APP_UPDATE_MESSAGE_HI,
+    forceUpdateEnabled: false,
+    optionalUpdateEnabled: false,
+  };
+}
+
+function isSafeHttpsApkUrlServer(raw: string): boolean {
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.length > 1000) return false;
+  if (!/^https:\/\/[^\s<>"]+$/i.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return false;
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return false;
+    if (parsed.username || parsed.password) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sanitizeServerAppUpdateConfig(raw: unknown): ServerAppUpdateConfig {
+  const def = defaultAppUpdateConfig();
+  if (!isPlainObject(raw)) return def;
+  const parsedLatest = Math.floor(Number(raw.latestVersionCode));
+  const latestVersionCode =
+    Number.isFinite(parsedLatest) && parsedLatest >= 1
+      ? Math.min(1_000_000, parsedLatest)
+      : def.latestVersionCode;
+  const parsedMin = Math.floor(Number(raw.minimumSupportedVersionCode));
+  const rawMin =
+    Number.isFinite(parsedMin) && parsedMin >= 1
+      ? Math.min(1_000_000, parsedMin)
+      : def.minimumSupportedVersionCode;
+  const minimumSupportedVersionCode = Math.min(rawMin, latestVersionCode);
+  const rawUrl = String(raw.apkDownloadUrl ?? '').trim();
+  const apkDownloadUrl = isSafeHttpsApkUrlServer(rawUrl) ? rawUrl : '';
+  const updateNoticeTitle =
+    String(raw.updateNoticeTitle ?? '').trim().slice(0, 140) ||
+    def.updateNoticeTitle;
+  const updateNoticeMessage =
+    String(raw.updateNoticeMessage ?? '').trim().slice(0, 800) ||
+    def.updateNoticeMessage;
+  const latestVersionName =
+    String(raw.latestVersionName ?? '').trim().slice(0, 40) ||
+    def.latestVersionName;
+  return {
+    latestVersionName,
+    latestVersionCode,
+    minimumSupportedVersionCode,
+    apkDownloadUrl,
+    updateNoticeTitle,
+    updateNoticeMessage,
+    forceUpdateEnabled: Boolean(raw.forceUpdateEnabled),
+    optionalUpdateEnabled: Boolean(raw.optionalUpdateEnabled),
+    updatedAt:
+      typeof raw.updatedAt === 'string' && raw.updatedAt.trim()
+        ? raw.updatedAt.trim().slice(0, 64)
+        : undefined,
+    updatedBy:
+      typeof raw.updatedBy === 'string' && raw.updatedBy.trim()
+        ? raw.updatedBy.trim().slice(0, 160)
+        : undefined,
+  };
 }
 
 const sessions = new Map<string, AdminSession>();
@@ -252,6 +344,7 @@ function defaultDatabase(): StoreDatabase {
     deliveryAttendance: [],
     deliveryTracking: {},
     settings: null,
+    appUpdateConfig: defaultAppUpdateConfig(),
   };
 }
 
@@ -573,6 +666,7 @@ function readDb(): StoreDatabase {
         parsed.settings && typeof parsed.settings === 'object'
           ? parsed.settings
           : null,
+      appUpdateConfig: sanitizeServerAppUpdateConfig(parsed.appUpdateConfig),
     };
     rebuildIdempotencyIndex(dbCache.orders);
     return dbCache;
@@ -2006,6 +2100,14 @@ async function startServer(): Promise<void> {
     });
   });
 
+  app.get('/api/store/app-update', (_req, res) => {
+    const db = readDb();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      appUpdateConfig: sanitizeServerAppUpdateConfig(db.appUpdateConfig),
+    });
+  });
+
   app.get('/api/store/public', (req, res) => {
     const db = readDb();
     const cache = getPublicSnapshotCache(db);
@@ -2114,6 +2216,33 @@ async function startServer(): Promise<void> {
     const cleanOrder = stripDangerousKeys(rawOrder);
     const db = readDb();
     reconcileOverdueOrders(db);
+
+    // Server-side Android App Force Update validation (cannot be bypassed by modified UI)
+    const rawPlatform = String(
+      req.body?.clientPlatform ?? req.headers['x-vegify-platform'] ?? ''
+    )
+      .trim()
+      .toLowerCase();
+    if (rawPlatform === 'android-capacitor') {
+      const updateCfg = sanitizeServerAppUpdateConfig(db.appUpdateConfig);
+      const rawVer =
+        req.body?.clientVersionCode ?? req.headers['x-vegify-version-code'];
+      const clientVersionCode = Math.floor(Number(rawVer));
+      const invalidVer =
+        !Number.isFinite(clientVersionCode) || clientVersionCode < 1;
+      const belowMin = clientVersionCode < updateCfg.minimumSupportedVersionCode;
+      const forceBlocked =
+        updateCfg.forceUpdateEnabled &&
+        clientVersionCode < updateCfg.latestVersionCode;
+      if (invalidVer || belowMin || forceBlocked) {
+        res.status(426).json({
+          code: 'APP_UPDATE_REQUIRED',
+          error: updateCfg.updateNoticeMessage,
+          updateConfig: updateCfg,
+        });
+        return;
+      }
+    }
 
     // O(1) duplicate order prevention via client-supplied idempotencyKey
     const idempotencyKey =
@@ -3418,6 +3547,65 @@ async function startServer(): Promise<void> {
     db.settings = stripDangerousKeys(raw);
     const saved = writeDb(db);
     res.json({ version: saved.version, settings: saved.settings });
+  });
+
+  app.put('/api/admin/app-update', requireAdminAuth, (req, res) => {
+    const raw = req.body?.appUpdateConfig;
+    if (!isPlainObject(raw)) {
+      res.status(400).json({ error: 'appUpdateConfig must be an object.' });
+      return;
+    }
+    const rawLatestCode = Number(raw.latestVersionCode);
+    const rawMinCode = Number(raw.minimumSupportedVersionCode);
+    if (
+      !Number.isInteger(rawLatestCode) ||
+      rawLatestCode < 1 ||
+      rawLatestCode > 1_000_000
+    ) {
+      res.status(400).json({
+        error: 'Latest Version Code must be a whole number between 1 and 1000000.',
+      });
+      return;
+    }
+    if (
+      !Number.isInteger(rawMinCode) ||
+      rawMinCode < 1 ||
+      rawMinCode > 1_000_000
+    ) {
+      res.status(400).json({
+        error:
+          'Minimum Supported Version Code must be a whole number between 1 and 1000000.',
+      });
+      return;
+    }
+    if (rawMinCode > rawLatestCode) {
+      res.status(400).json({
+        error:
+          'Minimum Supported Version Code cannot be greater than Latest Version Code.',
+      });
+      return;
+    }
+    const rawUrl = String(raw.apkDownloadUrl ?? '').trim();
+    if (rawUrl && !isSafeHttpsApkUrlServer(rawUrl)) {
+      res.status(400).json({
+        error:
+          'APK Download URL must be a valid https:// link (no http:, javascript:, or data: links).',
+      });
+      return;
+    }
+    const session = (req as Request & { adminSession?: AdminSession }).adminSession;
+    const sanitized = sanitizeServerAppUpdateConfig({
+      ...raw,
+      latestVersionCode: rawLatestCode,
+      minimumSupportedVersionCode: rawMinCode,
+      apkDownloadUrl: rawUrl,
+      updatedAt: new Date().toISOString(),
+      updatedBy: session?.adminId || 'admin',
+    });
+    const db = readDb();
+    db.appUpdateConfig = sanitized;
+    const saved = writeDb(db);
+    res.json({ version: saved.version, appUpdateConfig: saved.appUpdateConfig });
   });
 
   app.put('/api/admin/store/expenses', requireAdminAuth, (req, res) => {

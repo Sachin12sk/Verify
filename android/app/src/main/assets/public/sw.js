@@ -85,13 +85,13 @@ define(['./workbox-e199cb62'], (function (workbox) { 'use strict';
     "revision": "10e55d0a63b27c0dc56cc029f88f0e53"
   }, {
     "url": "index.html",
-    "revision": "9271c0a983a8ad182fd376aec362698c"
+    "revision": "25dd85c31da652f756e4d6651990c6ad"
   }, {
     "url": "icon.svg",
     "revision": "148519f661ffec47ac446660d83e6aec"
   }, {
     "url": "404.html",
-    "revision": "9271c0a983a8ad182fd376aec362698c"
+    "revision": "25dd85c31da652f756e4d6651990c6ad"
   }, {
     "url": "assets/vendor-react-207E9svJ.js",
     "revision": null
@@ -99,67 +99,70 @@ define(['./workbox-e199cb62'], (function (workbox) { 'use strict';
     "url": "assets/vendor-icons-B3Mnu2dI.js",
     "revision": null
   }, {
-    "url": "assets/vendor-firebase-CXOuRTG-.js",
+    "url": "assets/vendor-firebase-Cx01g_VE.js",
     "revision": null
   }, {
     "url": "assets/rolldown-runtime-BLXQ4ufn.js",
     "revision": null
   }, {
-    "url": "assets/realtimeClient-DTJ4EV0w.js",
+    "url": "assets/realtimeClient-D5u9Sh0P.js",
     "revision": null
   }, {
-    "url": "assets/index-DVVYRe6H.js",
+    "url": "assets/index-DNQ6wfTC.css",
     "revision": null
   }, {
-    "url": "assets/index-7mD0PiHU.css",
+    "url": "assets/index-BAYWomfL.js",
     "revision": null
   }, {
     "url": "assets/geolocationService-BOyuNHm9.js",
     "revision": null
   }, {
-    "url": "assets/StoreSettingsModal-TkgNisac.js",
+    "url": "assets/StoreSettingsModal-CqlBX-L7.js",
     "revision": null
   }, {
-    "url": "assets/StoreContext-D6xD3fB2.js",
+    "url": "assets/StoreContext-D2tuIRYf.js",
     "revision": null
   }, {
-    "url": "assets/SearchResultsView-Ds15STR6.js",
+    "url": "assets/SearchResultsView-kK16RdD_.js",
     "revision": null
   }, {
-    "url": "assets/ProductDetailSheet-BceqogQn.js",
+    "url": "assets/ProductDetailSheet-CcqAvRXO.js",
     "revision": null
   }, {
-    "url": "assets/OrdersDrawer-IkSTZoz4.js",
+    "url": "assets/OrdersDrawer-DHqwUI-g.js",
     "revision": null
   }, {
-    "url": "assets/LocationModal-D9WnBce1.js",
+    "url": "assets/LocationModal-Cn7P1QHT.js",
     "revision": null
   }, {
-    "url": "assets/DeliveryPartnerPanel-DizFj8BR.js",
+    "url": "assets/DeliveryPartnerPanel-DzgAPDQM.js",
     "revision": null
   }, {
-    "url": "assets/CustomerAccountModal-D9eiSs6q.js",
+    "url": "assets/CustomerAccountModal-BgTXM7Ca.js",
     "revision": null
   }, {
-    "url": "assets/CategoryListingPage-DztPEC9S.js",
+    "url": "assets/CategoryListingPage-cqcyIaOV.js",
     "revision": null
   }, {
-    "url": "assets/CartDrawer-CSCYH2Yx.js",
+    "url": "assets/CartDrawer-DM6knWlI.js",
     "revision": null
   }, {
-    "url": "assets/AdminReportsSection-DvCyoxdv.js",
+    "url": "assets/AdminReportsSection-CjkMlz7Q.js",
     "revision": null
   }, {
-    "url": "assets/AdminLiveTrackingSection-B3MC47A_.js",
+    "url": "assets/AdminLiveTrackingSection-lsr5X8M5.js",
     "revision": null
   }, {
-    "url": "assets/AdminDeliveryPartnersSection-YTloWi73.js",
+    "url": "assets/AdminDeliveryPartnersSection-DJ5Y_dcj.js",
     "revision": null
   }, {
-    "url": "assets/AdminDashboard-dpZOy0Nw.js",
+    "url": "assets/AdminDashboard-DDOsu0ox.js",
     "revision": null
   }, {
-    "url": "assets/AdminBulkPriceManager-CQdW0oCO.js",
+    "url": "assets/AdminBulkPriceManager-DvcJUDCo.js",
+    "revision": null
+  }, {
+    "url": "assets/AdminAppUpdateSection-7EoJ48D1.js",
     "revision": null
   }, {
     "url": "pwa-maskable-512x512.png",

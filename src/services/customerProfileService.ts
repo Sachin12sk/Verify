@@ -427,7 +427,11 @@ export function subscribeCustomerOrders(
 
 export async function saveCustomerOrder(
   uid: string,
-  order: OrderRecord
+  order: OrderRecord,
+  clientInfo?: {
+    clientPlatform?: 'web' | 'pwa' | 'pwa-standalone' | 'android-capacitor' | 'ios-capacitor';
+    clientVersionCode?: number;
+  }
 ): Promise<void> {
   assertMatchingUser(uid);
   const orderId = sanitizeId(order.id);
@@ -481,6 +485,24 @@ export async function saveCustomerOrder(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
+
+  if (clientInfo?.clientPlatform) {
+    const normalizedPlatform =
+      clientInfo.clientPlatform === 'pwa-standalone'
+        ? 'pwa'
+        : clientInfo.clientPlatform === 'ios-capacitor'
+          ? 'web'
+          : clientInfo.clientPlatform;
+    payload.clientPlatform = normalizedPlatform;
+  }
+  if (
+    typeof clientInfo?.clientVersionCode === 'number' &&
+    Number.isInteger(clientInfo.clientVersionCode) &&
+    clientInfo.clientVersionCode >= 1 &&
+    clientInfo.clientVersionCode <= 1_000_000
+  ) {
+    payload.clientVersionCode = clientInfo.clientVersionCode;
+  }
 
   if (order.confirmationEligibleAt) {
     payload.confirmationEligibleAt = trimStr(order.confirmationEligibleAt, 64);

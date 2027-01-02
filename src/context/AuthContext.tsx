@@ -30,6 +30,7 @@ import {
   updateCustomerProfile,
 } from '../services/customerProfileService';
 import { auth, googleProvider } from '../services/firebase';
+import { getInstalledAppInfo } from '../services/nativeShell';
 import { storeStorage } from '../services/storage';
 import {
   CustomerProfile,
@@ -319,7 +320,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     async (order: OrderRecord) => {
       const uid = firebaseUser?.uid;
       if (!uid) return;
-      await saveCustomerOrder(uid, order);
+      const appInfo = await getInstalledAppInfo();
+      await saveCustomerOrder(uid, order, {
+        clientPlatform: appInfo.platform,
+        clientVersionCode: appInfo.versionCode,
+      });
     },
     [firebaseUser?.uid]
   );

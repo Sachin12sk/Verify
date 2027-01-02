@@ -16,6 +16,7 @@ import {
   Radio,
   Settings,
   ShoppingBag,
+  Smartphone,
   Tag,
   Truck,
   Users,
@@ -59,6 +60,11 @@ const AdminLiveTrackingSection = lazy(() =>
     default: m.AdminLiveTrackingSection,
   }))
 );
+const AdminAppUpdateSection = lazy(() =>
+  import('./sections/AdminAppUpdateSection').then((m) => ({
+    default: m.AdminAppUpdateSection,
+  }))
+);
 
 interface AdminAppProps {
   onExitToStore: () => void;
@@ -96,6 +102,11 @@ const NAV_ITEMS: {
   { id: 'banners', label: 'Banner Management', icon: <ImageIcon className="h-4 w-4" /> },
   { id: 'offers', label: 'Offers & Discounts', icon: <Percent className="h-4 w-4" /> },
   { id: 'reports', label: 'Analytics & Reports', icon: <BarChart3 className="h-4 w-4" /> },
+  {
+    id: 'app-update',
+    label: 'APP UPDATE MANAGEMENT',
+    icon: <Smartphone className="h-4 w-4" />,
+  },
   { id: 'settings', label: 'Business Settings', icon: <Settings className="h-4 w-4" /> },
 ];
 
@@ -249,6 +260,13 @@ export const AdminApp: React.FC<AdminAppProps> = ({ onExitToStore }) => {
         return <AdminOffersSection adminToken={session.token} />;
       case 'reports':
         return <AdminReportsSection onNavigate={setSection} />;
+      case 'app-update':
+        return (
+          <AdminAppUpdateSection
+            adminToken={session.token}
+            adminId={session.adminId}
+          />
+        );
       case 'settings':
         return (
           <AdminBusinessSettingsSection

@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { DEFAULT_ADDRESSES } from '../data/catalog';
 import {
+  AppUpdateRequiredError,
   BulkPublishResponse,
   getActiveAdminToken,
   PriceChangedError,
@@ -17,6 +18,7 @@ import {
   setActiveAdminToken,
   storeApi,
 } from '../services/apiClient';
+import { getInstalledAppInfo } from '../services/nativeShell';
 import { applyPriceChangeToProduct } from '../services/priceUtils';
 import {
   getBusinessHoursStatus,
@@ -1895,7 +1897,12 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
 
       let finalOrder = candidate;
       try {
-        const res = await storeApi.createOrder(candidate, usedOfferIds);
+        const appInfo = await getInstalledAppInfo();
+        const res = await storeApi.createOrder(candidate, usedOfferIds, {
+          clientPlatform: appInfo.platform,
+          clientVersionCode: appInfo.versionCode,
+          clientVersionName: appInfo.versionName,
+        });
         finalOrder = res.order;
         serverVersionRef.current = res.version;
         applyServerClock(res.serverTimeIso);
@@ -1905,8 +1912,11 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({
         }
         notifyOtherTabs(res.version);
       } catch (err) {
-        if (err instanceof PriceChangedError) {
-          // Never place an order silently when prices changed; surface to checkout UI
+        if (
+          err instanceof PriceChangedError ||
+          err instanceof AppUpdateRequiredError
+        ) {
+          // Never bypass price change or mandatory app update checks silently
           throw err;
         }
         setIsDbConnected(false);

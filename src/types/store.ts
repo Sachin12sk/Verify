@@ -30,6 +30,7 @@ export type AdminSection =
   | 'banners'
   | 'offers'
   | 'reports'
+  | 'app-update'
   | 'settings';
 
 export type OrderStatus =

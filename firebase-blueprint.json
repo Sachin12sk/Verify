@@ -314,6 +314,14 @@
           "type": "string",
           "maxLength": 64
         },
+        "clientPlatform": {
+          "type": "string",
+          "enum": ["web", "pwa", "android-capacitor"]
+        },
+        "clientVersionCode": {
+          "type": "number",
+          "description": "Installed Android APK versionCode integer used by Firestore rules to enforce Force Update."
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -560,6 +568,35 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "Publicly readable, Admin-only writable remote configuration for Android App Force Update and Optional Update notices.",
+      "type": "object",
+      "properties": {
+        "latestVersionName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "latestVersionCode": { "type": "number" },
+        "minimumSupportedVersionCode": { "type": "number" },
+        "apkDownloadUrl": { "type": "string", "maxLength": 1000 },
+        "updateNoticeTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "updateNoticeMessage": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "forceUpdateEnabled": { "type": "boolean" },
+        "optionalUpdateEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "latestVersionName",
+        "latestVersionCode",
+        "minimumSupportedVersionCode",
+        "apkDownloadUrl",
+        "updateNoticeTitle",
+        "updateNoticeMessage",
+        "forceUpdateEnabled",
+        "optionalUpdateEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
     }
   },
   "auth": {
@@ -605,6 +642,10 @@
     "/delivery_tracking/{orderId}": {
       "schema": { "$ref": "#/entities/DeliveryTracking" },
       "description": "Live delivery partner GPS tracking snapshot scoped strictly to verified admins; never exposed publicly."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppUpdateConfig" },
+      "description": "Public get-only remote app configuration (restricted to android_update doc) writable only by verified admins."
     }
   }
 }

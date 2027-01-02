@@ -68,6 +68,71 @@ service cloud.firestore {
           (data.whatsappUrl.size() == 0 || data.whatsappUrl.matches('^https://wa\\.me/.*')));
     }
 
+    function isSafeHttpsApkUrl(val) {
+      return val is string &&
+        val.size() <= 1000 &&
+        (val.size() == 0 || val.matches('^https://[^\\s<>"]+$'));
+    }
+
+    function isValidAppUpdateConfig(data) {
+      return data.keys().hasAll([
+          'latestVersionName',
+          'latestVersionCode',
+          'minimumSupportedVersionCode',
+          'apkDownloadUrl',
+          'updateNoticeTitle',
+          'updateNoticeMessage',
+          'forceUpdateEnabled',
+          'optionalUpdateEnabled',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'latestVersionName',
+          'latestVersionCode',
+          'minimumSupportedVersionCode',
+          'apkDownloadUrl',
+          'updateNoticeTitle',
+          'updateNoticeMessage',
+          'forceUpdateEnabled',
+          'optionalUpdateEnabled',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isStr(data.latestVersionName, 1, 40) &&
+        data.latestVersionCode is int &&
+        data.latestVersionCode >= 1 &&
+        data.latestVersionCode <= 1000000 &&
+        data.minimumSupportedVersionCode is int &&
+        data.minimumSupportedVersionCode >= 1 &&
+        data.minimumSupportedVersionCode <= data.latestVersionCode &&
+        isSafeHttpsApkUrl(data.apkDownloadUrl) &&
+        isStr(data.updateNoticeTitle, 1, 140) &&
+        isStr(data.updateNoticeMessage, 1, 800) &&
+        data.forceUpdateEnabled is bool &&
+        data.optionalUpdateEnabled is bool &&
+        isStr(data.updatedBy, 1, 160) &&
+        data.updatedAt == request.time;
+    }
+
+    function isAllowedByAndroidUpdatePolicy(data) {
+      let isAndroid = ('clientPlatform' in data) && data.clientPlatform == 'android-capacitor';
+      let cfgPath = /databases/$(database)/documents/app_config/android_update;
+      return !isAndroid || (
+        ('clientVersionCode' in data) &&
+        data.clientVersionCode is int &&
+        data.clientVersionCode >= 1 &&
+        data.clientVersionCode <= 1000000 &&
+        (
+          !exists(cfgPath) || (
+            data.clientVersionCode >= get(cfgPath).data.minimumSupportedVersionCode &&
+            (!get(cfgPath).data.forceUpdateEnabled ||
+              data.clientVersionCode >= get(cfgPath).data.latestVersionCode)
+          )
+        )
+      );
+    }
+
     // =========================================================================
     // ENTITY VALIDATORS
     // =========================================================================
@@ -199,6 +264,8 @@ service cloud.firestore {
           'cancelledAt',
           'approvedAt',
           'confirmedAt',
+          'clientPlatform',
+          'clientVersionCode',
           'createdAt',
           'updatedAt'
         ]) &&
@@ -228,6 +295,13 @@ service cloud.firestore {
         isOptStr(data, 'confirmationEligibleAt', 64) &&
         (!('customerPriceApprovalStatus' in data) ||
           data.customerPriceApprovalStatus in ['none', 'pending', 'approved', 'rejected']) &&
+        (!('clientPlatform' in data) ||
+          data.clientPlatform in ['web', 'pwa', 'android-capacitor']) &&
+        (!('clientVersionCode' in data) ||
+          (data.clientVersionCode is int &&
+            data.clientVersionCode >= 1 &&
+            data.clientVersionCode <= 1000000)) &&
+        isAllowedByAndroidUpdatePolicy(data) &&
         data.items is list &&
         data.items.size() >= 1 &&
         data.items.size() <= 50 &&
@@ -906,6 +980,18 @@ service cloud.firestore {
         request.resource.data.orderId == resource.data.orderId &&
         request.resource.data.createdAt == resource.data.createdAt &&
         request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Remote Android App Update configuration (Force Update + Optional Update)
+    // Publicly get-able by Android APK clients; writable strictly by verified Admin only.
+    match /app_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'android_update';
+      allow list: if false;
+      allow create, update: if isValidId(configId) &&
+        configId == 'android_update' &&
+        isAdmin() &&
+        isValidAppUpdateConfig(request.resource.data);
       allow delete: if false;
     }
 

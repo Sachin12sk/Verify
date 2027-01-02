@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { AppUpdateModal } from './components/AppUpdateModal';
 import { AppBootScreen } from './components/AppBootScreen';
 import { BottomNav } from './components/BottomNav';
 import { CategoryRail } from './components/CategoryRail';
@@ -19,6 +20,7 @@ import { PWAUpdateBanner } from './components/PWAUpdateBanner';
 import { ProductSection } from './components/ProductSection';
 import { PromotionsSection } from './components/PromotionsSection';
 import { ToastContainer } from './components/ToastContainer';
+import { AppUpdateProvider, useAppUpdate } from './context/AppUpdateContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { COLLECTION_META } from './data/catalog';
@@ -389,8 +391,15 @@ const RootRouter: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const { isForceUpdateBlocked } = useAppUpdate();
+
   useEffect(() => {
     return subscribeCapacitorBackButton(() => {
+      // Never allow hardware Back button to dismiss or bypass mandatory Force Update screen
+      if (isForceUpdateBlocked && routeMode === 'store') {
+        showToast('कृपया आगे बढ़ने से पहले VEGIFY ऐप अपडेट करें।', 'info');
+        return;
+      }
       if (routeMode === 'admin' || routeMode === 'delivery') {
         exitToStore();
         return;
@@ -406,7 +415,7 @@ const RootRouter: React.FC = () => {
         showToast('Press back again to exit VEGIFY', 'info');
       }
     });
-  }, [routeMode, exitToStore, showToast]);
+  }, [routeMode, isForceUpdateBlocked, exitToStore, showToast]);
 
   return (
     <>
@@ -427,6 +436,7 @@ const RootRouter: React.FC = () => {
       )}
       <OfflineIndicator />
       <PWAUpdateBanner />
+      {routeMode === 'store' && <AppUpdateModal />}
       <ToastContainer />
     </>
   );
@@ -448,23 +458,25 @@ export default function App() {
   return (
     <StoreProvider>
       <AuthProvider>
-        {mapsQuotaExceeded && (
-          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 pt-safe pb-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-            <span>
-              Google Maps Platform quota reached. If you are the app owner, visit{' '}
-              <a
-                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-semibold text-amber-950 hover:text-amber-800"
-              >
-                maps developer site
-              </a>{' '}
-              for instructions to update your account.
-            </span>
-          </div>
-        )}
-        <RootRouter />
+        <AppUpdateProvider>
+          {mapsQuotaExceeded && (
+            <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 pt-safe pb-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+              <span>
+                Google Maps Platform quota reached. If you are the app owner, visit{' '}
+                <a
+                  href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline font-semibold text-amber-950 hover:text-amber-800"
+                >
+                  maps developer site
+                </a>{' '}
+                for instructions to update your account.
+              </span>
+            </div>
+          )}
+          <RootRouter />
+        </AppUpdateProvider>
       </AuthProvider>
     </StoreProvider>
   );

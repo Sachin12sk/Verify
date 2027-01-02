@@ -42,11 +42,28 @@ export default defineConfig(() => {
     fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8')
   ) as { version?: string };
   const appVersion = pkgJson.version || '1.0.0';
+  let appVersionCode = 1;
+  try {
+    const gradlePath = path.resolve(import.meta.dirname, 'android/app/build.gradle');
+    if (fs.existsSync(gradlePath)) {
+      const gradleContent = fs.readFileSync(gradlePath, 'utf8');
+      const match = gradleContent.match(/^\s*versionCode\s+(\d+)/m);
+      if (match) {
+        const parsed = Number.parseInt(match[1], 10);
+        if (Number.isInteger(parsed) && parsed >= 1) {
+          appVersionCode = parsed;
+        }
+      }
+    }
+  } catch {
+    appVersionCode = 1;
+  }
 
   return {
     base: basePath,
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
+      __APP_VERSION_CODE__: JSON.stringify(appVersionCode),
     },
     plugins: [
       react(),

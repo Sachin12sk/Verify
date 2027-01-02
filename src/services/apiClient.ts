@@ -1,3 +1,4 @@
+import { AppUpdateConfig } from '../types/appUpdate';
 import {
   BannerItem,
   BulkPriceUpdateItem,
@@ -17,6 +18,17 @@ import {
   PromoOffer,
   StoreSettings,
 } from '../types/store';
+
+export class AppUpdateRequiredError extends Error {
+  code = 'APP_UPDATE_REQUIRED' as const;
+  updateConfig?: AppUpdateConfig;
+
+  constructor(message: string, updateConfig?: AppUpdateConfig) {
+    super(message);
+    this.name = 'AppUpdateRequiredError';
+    this.updateConfig = updateConfig;
+  }
+}
 
 export class PriceChangedError extends Error {
   code = 'PRICE_CHANGED' as const;
@@ -113,6 +125,22 @@ async function apiRequest<T>(
       : null;
 
     if (!res.ok) {
+      if (
+        res.status === 426 &&
+        data &&
+        typeof data === 'object' &&
+        (data as { code?: unknown }).code === 'APP_UPDATE_REQUIRED'
+      ) {
+        const payload = data as {
+          error?: string;
+          updateConfig?: AppUpdateConfig;
+        };
+        throw new AppUpdateRequiredError(
+          payload.error ||
+            'Please update the VEGIFY app to confirm new orders.',
+          payload.updateConfig
+        );
+      }
       if (
         res.status === 409 &&
         data &&
@@ -328,7 +356,15 @@ export const storeApi = {
       body: JSON.stringify(payload),
     }),
 
-  createOrder: (order: OrderRecord, appliedOfferIds: string[]) =>
+  createOrder: (
+    order: OrderRecord,
+    appliedOfferIds: string[],
+    clientInfo?: {
+      clientPlatform?: string;
+      clientVersionCode?: number;
+      clientVersionName?: string;
+    }
+  ) =>
     apiRequest<{
       order: OrderRecord;
       version: number;
@@ -337,8 +373,38 @@ export const storeApi = {
       deduplicated?: boolean;
     }>('/api/orders', {
       method: 'POST',
-      body: JSON.stringify({ order, appliedOfferIds }),
+      headers: clientInfo?.clientPlatform
+        ? {
+            'x-vegify-platform': clientInfo.clientPlatform,
+            ...(clientInfo.clientVersionCode
+              ? { 'x-vegify-version-code': String(clientInfo.clientVersionCode) }
+              : {}),
+            ...(clientInfo.clientVersionName
+              ? { 'x-vegify-version-name': clientInfo.clientVersionName }
+              : {}),
+          }
+        : undefined,
+      body: JSON.stringify({
+        order,
+        appliedOfferIds,
+        clientPlatform: clientInfo?.clientPlatform,
+        clientVersionCode: clientInfo?.clientVersionCode,
+        clientVersionName: clientInfo?.clientVersionName,
+      }),
     }),
+
+  getAppUpdateConfig: () =>
+    apiRequest<{ appUpdateConfig: AppUpdateConfig }>('/api/store/app-update'),
+
+  saveAppUpdateConfig: (token: string, config: AppUpdateConfig) =>
+    apiRequest<{ version: number; appUpdateConfig: AppUpdateConfig }>(
+      '/api/admin/app-update',
+      {
+        method: 'PUT',
+        body: JSON.stringify({ appUpdateConfig: config }),
+      },
+      token
+    ),
 
   lookupOrders: (orderIds: string[]) =>
     apiRequest<{ orders: LookupOrderUpdate[]; serverTimeIso?: string }>(
