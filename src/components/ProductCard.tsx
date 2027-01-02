@@ -182,7 +182,7 @@ const ProductCardInner: React.FC<ProductCardProps> = ({ product }) => {
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex items-center justify-center h-9 min-w-[66px] sm:min-w-[78px] px-2.5 sm:px-3 rounded-xl border border-[#157A45] bg-[#E9F4EE]/80 text-[#157A45] text-[12px] sm:text-[13px] font-bold tracking-wide hover:bg-[#157A45] hover:text-white active:scale-95 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center h-9 min-w-[60px] sm:min-w-[78px] px-2 sm:px-3 rounded-xl border border-[#157A45] bg-[#E9F4EE]/80 text-[#157A45] text-[12px] sm:text-[13px] font-bold tracking-wide hover:bg-[#157A45] hover:text-white active:scale-95 transition-all duration-150 cursor-pointer whitespace-nowrap shrink-0"
               aria-label={`Add ${defaultSel.label} of ${product.name} to cart`}
             >
               ADD
@@ -190,13 +190,13 @@ const ProductCardInner: React.FC<ProductCardProps> = ({ product }) => {
           ) : (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="inline-flex items-center justify-between h-9 min-w-[82px] sm:min-w-[94px] rounded-xl bg-[#157A45] text-white shadow-xs shadow-[#157A45]/20 overflow-hidden shrink-0"
+              className="inline-flex items-center justify-between h-9 min-w-[74px] sm:min-w-[94px] rounded-xl bg-[#157A45] text-white shadow-xs shadow-[#157A45]/20 overflow-hidden shrink-0"
             >
               <button
                 type="button"
                 onClick={handleDecrement}
                 aria-label={`Decrease quantity of ${product.name}`}
-                className="flex h-full w-8 sm:w-9 items-center justify-center hover:bg-[#0F5C33] active:scale-90 transition-colors cursor-pointer"
+                className="flex h-full w-7 sm:w-9 items-center justify-center hover:bg-[#0F5C33] active:scale-90 transition-colors cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
               </button>
@@ -210,7 +210,7 @@ const ProductCardInner: React.FC<ProductCardProps> = ({ product }) => {
                 type="button"
                 onClick={handleIncrement}
                 aria-label={`Increase quantity of ${product.name}`}
-                className="flex h-full w-8 sm:w-9 items-center justify-center hover:bg-[#0F5C33] active:scale-90 transition-colors cursor-pointer"
+                className="flex h-full w-7 sm:w-9 items-center justify-center hover:bg-[#0F5C33] active:scale-90 transition-colors cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
               </button>

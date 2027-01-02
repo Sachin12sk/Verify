@@ -3,7 +3,13 @@ import { test } from 'node:test';
 import {
   shouldBlockDoubleTapZoom,
   shouldBlockMultiTouch,
+  shouldInstallTouchZoomGuard,
 } from '../src/services/touchZoomGuard';
+
+test('only installs touch zoom guard on native Capacitor platforms, never on websites', () => {
+  assert.equal(shouldInstallTouchZoomGuard(false), false);
+  assert.equal(shouldInstallTouchZoomGuard(true), true);
+});
 
 function makeMockElement(opts: {
   tagName?: string;

@@ -1,12 +1,16 @@
 /**
- * Global touch and gesture guard to prevent accidental pinch-to-zoom and
- * double-tap enlargement on mobile browsers and Capacitor Android WebViews.
+ * Touch and gesture guard scoped strictly to native Capacitor shells (Android/iOS APK)
+ * to reduce accidental two-finger pinch enlargement on app chrome.
  *
  * Design principles:
+ * - Never installs on mobile or desktop websites so normal browser zoom accessibility
+ *   and passive smooth scrolling remain intact.
  * - Never blocks single-finger scrolling, swiping, or rapid taps on buttons/steppers.
+ * - Never intercepts `touchend` (CSS `touch-action: manipulation` removes double-tap delay cleanly).
  * - Never disables text selection or Android system font scaling.
  * - Explicitly exempts elements inside `[data-allow-pinch-zoom="true"]` (e.g. live maps).
  */
+import { isCapacitorNative } from './nativeShell';
 
 export const ZOOM_EXEMPT_ATTR = 'data-allow-pinch-zoom';
 
@@ -15,6 +19,10 @@ const INTERACTIVE_TAGS = new Set(['BUTTON', 'A', 'LABEL', 'SUMMARY', 'OPTION']);
 
 export const DOUBLE_TAP_MAX_DELAY_MS = 320;
 export const DOUBLE_TAP_MAX_DISTANCE_PX = 32;
+
+export function shouldInstallTouchZoomGuard(isNativePlatform: boolean): boolean {
+  return Boolean(isNativePlatform);
+}
 
 export function isZoomExemptTarget(target: EventTarget | null): boolean {
   if (!target || typeof (target as Element).closest !== 'function') {
@@ -85,9 +93,10 @@ export function shouldBlockDoubleTapZoom(params: {
 export function installGlobalTouchZoomGuard(): () => void {
   if (typeof document === 'undefined') return () => {};
 
-  let lastTapTime = 0;
-  let lastTapX = 0;
-  let lastTapY = 0;
+  // Leave normal browser pinch zoom accessibility and smooth passive scrolling untouched on websites
+  if (!shouldInstallTouchZoomGuard(isCapacitorNative())) {
+    return () => {};
+  }
 
   const onTouchStart = (e: TouchEvent) => {
     if (shouldBlockMultiTouch(e.touches.length, e.target)) {
@@ -101,37 +110,6 @@ export function installGlobalTouchZoomGuard(): () => void {
     }
   };
 
-  const onTouchEnd = (e: TouchEvent) => {
-    // Only consider single-finger tap sequences
-    if (e.touches.length > 0 || e.changedTouches.length !== 1) {
-      lastTapTime = 0;
-      return;
-    }
-    const touch = e.changedTouches[0];
-    const now = Date.now();
-    const dx = touch.clientX - lastTapX;
-    const dy = touch.clientY - lastTapY;
-    const distance = Math.hypot(dx, dy);
-    const elapsed = now - lastTapTime;
-
-    if (
-      lastTapTime > 0 &&
-      shouldBlockDoubleTapZoom({
-        elapsedMs: elapsed,
-        distancePx: distance,
-        target: e.target,
-      })
-    ) {
-      if (e.cancelable) e.preventDefault();
-      lastTapTime = 0;
-      return;
-    }
-
-    lastTapTime = now;
-    lastTapX = touch.clientX;
-    lastTapY = touch.clientY;
-  };
-
   const onGestureEvent = (e: Event) => {
     if (!isZoomExemptTarget(e.target) && e.cancelable) {
       e.preventDefault();
@@ -140,14 +118,12 @@ export function installGlobalTouchZoomGuard(): () => void {
 
   document.addEventListener('touchstart', onTouchStart, { passive: false });
   document.addEventListener('touchmove', onTouchMove, { passive: false });
-  document.addEventListener('touchend', onTouchEnd, { passive: false });
   document.addEventListener('gesturestart', onGestureEvent, { passive: false });
   document.addEventListener('gesturechange', onGestureEvent, { passive: false });
 
   return () => {
     document.removeEventListener('touchstart', onTouchStart);
     document.removeEventListener('touchmove', onTouchMove);
-    document.removeEventListener('touchend', onTouchEnd);
     document.removeEventListener('gesturestart', onGestureEvent);
     document.removeEventListener('gesturechange', onGestureEvent);
   };

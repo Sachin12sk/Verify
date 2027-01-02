@@ -13,12 +13,12 @@ public class MainActivity extends BridgeActivity {
         WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView != null) {
             WebSettings settings = webView.getSettings();
-            // Disable accidental pinch/browser-style zoom controls inside the Android WebView
-            // while leaving system font scaling (textZoom) untouched for accessibility.
+            // Force Android WebView to match the real device width 1:1 (never a wide 980px desktop viewport)
+            // and hide floating +/- zoom overlays while leaving system font scaling (textZoom) untouched.
             settings.setSupportZoom(false);
             settings.setBuiltInZoomControls(false);
             settings.setDisplayZoomControls(false);
-            settings.setUseWideViewPort(true);
+            settings.setUseWideViewPort(false);
             settings.setLoadWithOverviewMode(false);
         }
     }
