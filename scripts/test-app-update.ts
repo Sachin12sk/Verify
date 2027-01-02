@@ -4,9 +4,13 @@ import {
   DEFAULT_APP_UPDATE_CONFIG,
   DEFAULT_FORCE_UPDATE_MESSAGE_HI,
   DEFAULT_FORCE_UPDATE_TITLE_HI,
+  OPTIONAL_UPDATE_TITLE_HI,
+  UPDATE_BUTTON_LABEL_HI,
+  WEBSITE_UPDATE_BANNER_MESSAGE_HI,
 } from '../src/types/appUpdate';
 import {
   evaluateAppUpdateStatus,
+  evaluateWebsiteUpdateBanner,
   isSafeApkDownloadUrl,
   sanitizeAppUpdateConfig,
 } from '../src/services/appUpdateService';
@@ -124,6 +128,7 @@ test('Scenario 5: Optional Update shows notice and LATER suppresses it for that 
     dismissedVersionCode: null,
   });
   assert.equal(shown.status, 'optional-update');
+  assert.equal(shown.title, OPTIONAL_UPDATE_TITLE_HI);
   assert.equal(shown.isBlocked, false);
   assert.equal(shown.canDismiss, true);
 
@@ -216,4 +221,71 @@ test('Security: APK Download URL allows only valid https:// links', () => {
   });
   assert.equal(sanitized.minimumSupportedVersionCode, 2);
   assert.equal(sanitized.apkDownloadUrl, '');
+});
+
+test('Website Update Banner: shows exact Hindi message & button only when valid APK update is active on web', () => {
+  const activeCfg = {
+    ...DEFAULT_APP_UPDATE_CONFIG,
+    latestVersionName: '1.1.0',
+    latestVersionCode: 2,
+    minimumSupportedVersionCode: 1,
+    apkDownloadUrl: 'https://vegify.store/releases/vegify-1.1.0.apk',
+    forceUpdateEnabled: false,
+    optionalUpdateEnabled: true,
+  };
+
+  const shown = evaluateWebsiteUpdateBanner({
+    config: activeCfg,
+    isNativeAndroid: false,
+    isOnline: true,
+    dismissedBannerVersionCode: null,
+  });
+  assert.equal(shown.shouldShow, true);
+  assert.equal(shown.hasActiveUpdate, true);
+  assert.equal(shown.message, WEBSITE_UPDATE_BANNER_MESSAGE_HI);
+  assert.equal(shown.buttonLabel, UPDATE_BUTTON_LABEL_HI);
+
+  // Hidden on native Capacitor Android (uses in-app modal instead)
+  const nativeHidden = evaluateWebsiteUpdateBanner({
+    config: activeCfg,
+    isNativeAndroid: true,
+    isOnline: true,
+  });
+  assert.equal(nativeHidden.shouldShow, false);
+
+  // Hidden when offline
+  const offlineHidden = evaluateWebsiteUpdateBanner({
+    config: activeCfg,
+    isNativeAndroid: false,
+    isOnline: false,
+  });
+  assert.equal(offlineHidden.shouldShow, false);
+
+  // Hidden when URL is missing or unsafe
+  const unsafeHidden = evaluateWebsiteUpdateBanner({
+    config: { ...activeCfg, apkDownloadUrl: 'http://vegify.store/insecure.apk' },
+    isNativeAndroid: false,
+    isOnline: true,
+  });
+  assert.equal(unsafeHidden.shouldShow, false);
+  assert.equal(unsafeHidden.hasActiveUpdate, false);
+
+  // Dismissible per versionCode, but keeps hasActiveUpdate true for install/update guide
+  const dismissed = evaluateWebsiteUpdateBanner({
+    config: activeCfg,
+    isNativeAndroid: false,
+    isOnline: true,
+    dismissedBannerVersionCode: 2,
+  });
+  assert.equal(dismissed.shouldShow, false);
+  assert.equal(dismissed.hasActiveUpdate, true);
+
+  // Reappears for newer versionCode
+  const newer = evaluateWebsiteUpdateBanner({
+    config: { ...activeCfg, latestVersionCode: 3, latestVersionName: '1.2.0' },
+    isNativeAndroid: false,
+    isOnline: true,
+    dismissedBannerVersionCode: 2,
+  });
+  assert.equal(newer.shouldShow, true);
 });

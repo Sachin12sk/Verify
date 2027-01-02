@@ -15,11 +15,16 @@ import {
   DEFAULT_APP_UPDATE_CONFIG,
   DEFAULT_FORCE_UPDATE_MESSAGE_HI,
   DEFAULT_FORCE_UPDATE_TITLE_HI,
+  OPTIONAL_UPDATE_TITLE_HI,
+  UPDATE_BUTTON_LABEL_HI,
+  WEBSITE_UPDATE_BANNER_MESSAGE_HI,
+  WebsiteUpdateBannerEvaluation,
 } from '../types/appUpdate';
 import { resolveApiUrl } from './apiClient';
 import { getInstalledAppInfo } from './nativeShell';
 
 const DISMISSED_OPTIONAL_KEY = 'vegify_dismissed_optional_version_code';
+const DISMISSED_WEB_BANNER_KEY = 'vegify_dismissed_web_banner_version_code';
 
 export function isSafeApkDownloadUrl(raw: string): boolean {
   const trimmed = String(raw ?? '').trim();
@@ -180,9 +185,14 @@ export function evaluateAppUpdateStatus(params: {
       typeof params.dismissedVersionCode === 'number' &&
       params.dismissedVersionCode >= cfg.latestVersionCode;
     if (!dismissed) {
+      const optionalTitle =
+        cfg.updateNoticeTitle === DEFAULT_FORCE_UPDATE_TITLE_HI
+          ? OPTIONAL_UPDATE_TITLE_HI
+          : cfg.updateNoticeTitle;
       return {
         ...base,
         status: 'optional-update',
+        title: optionalTitle,
         isBlocked: false,
         canDismiss: true,
         reason: 'optional-outdated',
@@ -191,6 +201,57 @@ export function evaluateAppUpdateStatus(params: {
   }
 
   return { ...base, status: 'up-to-date' };
+}
+
+/**
+ * Evaluates whether the non-blocking Website Update Banner should be shown
+ * on web/PWA browsers. The website cannot reliably detect every installed APK,
+ * so this banner only reflects Admin-published Android APK release settings.
+ */
+export function evaluateWebsiteUpdateBanner(params: {
+  config: AppUpdateConfig | null;
+  isNativeAndroid: boolean;
+  isOnline: boolean;
+  dismissedBannerVersionCode?: number | null;
+}): WebsiteUpdateBannerEvaluation {
+  const cfg = params.config ? sanitizeAppUpdateConfig(params.config) : null;
+  const empty: WebsiteUpdateBannerEvaluation = {
+    shouldShow: false,
+    hasActiveUpdate: false,
+    isForceReminder: false,
+    message: WEBSITE_UPDATE_BANNER_MESSAGE_HI,
+    buttonLabel: UPDATE_BUTTON_LABEL_HI,
+    latestVersionName: cfg?.latestVersionName ?? '1.0.0',
+    latestVersionCode: cfg?.latestVersionCode ?? 1,
+    apkDownloadUrl: '',
+  };
+
+  if (params.isNativeAndroid || !params.isOnline || !cfg) {
+    return empty;
+  }
+
+  const hasSafeApk = isSafeApkDownloadUrl(cfg.apkDownloadUrl);
+  const hasActiveUpdate =
+    hasSafeApk && (cfg.forceUpdateEnabled || cfg.optionalUpdateEnabled);
+
+  if (!hasActiveUpdate) {
+    return { ...empty, hasActiveUpdate: false };
+  }
+
+  const dismissed =
+    typeof params.dismissedBannerVersionCode === 'number' &&
+    params.dismissedBannerVersionCode >= cfg.latestVersionCode;
+
+  return {
+    shouldShow: !dismissed,
+    hasActiveUpdate: true,
+    isForceReminder: cfg.forceUpdateEnabled,
+    message: WEBSITE_UPDATE_BANNER_MESSAGE_HI,
+    buttonLabel: UPDATE_BUTTON_LABEL_HI,
+    latestVersionName: cfg.latestVersionName,
+    latestVersionCode: cfg.latestVersionCode,
+    apkDownloadUrl: cfg.apkDownloadUrl,
+  };
 }
 
 export function getDismissedOptionalVersionCode(): number | null {
@@ -207,6 +268,28 @@ export function getDismissedOptionalVersionCode(): number | null {
 export function setDismissedOptionalVersionCode(versionCode: number): void {
   try {
     window.sessionStorage.setItem(DISMISSED_OPTIONAL_KEY, String(normalizeVersionCode(versionCode)));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getDismissedWebsiteBannerVersionCode(): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(DISMISSED_WEB_BANNER_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setDismissedWebsiteBannerVersionCode(versionCode: number): void {
+  try {
+    window.sessionStorage.setItem(
+      DISMISSED_WEB_BANNER_KEY,
+      String(normalizeVersionCode(versionCode))
+    );
   } catch {
     // Ignore storage errors
   }

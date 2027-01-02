@@ -24,6 +24,10 @@ import {
   DEFAULT_APP_UPDATE_CONFIG,
   DEFAULT_FORCE_UPDATE_MESSAGE_HI,
   DEFAULT_FORCE_UPDATE_TITLE_HI,
+  LATER_BUTTON_LABEL_HI,
+  OPTIONAL_UPDATE_TITLE_HI,
+  UPDATE_BUTTON_LABEL_HI,
+  WEBSITE_UPDATE_BANNER_MESSAGE_HI,
 } from '../../../types/appUpdate';
 
 interface AdminAppUpdateSectionProps {
@@ -484,7 +488,11 @@ export const AdminAppUpdateSection: React.FC<AdminAppUpdateSectionProps> = ({
                   : 'UPDATE NOTICES CURRENTLY OFF'}
             </div>
             <div className="text-[16px] font-extrabold text-[#132219] leading-snug">
-              {updateNoticeTitle || DEFAULT_FORCE_UPDATE_TITLE_HI}
+              {!forceUpdateEnabled && optionalUpdateEnabled
+                ? updateNoticeTitle === DEFAULT_FORCE_UPDATE_TITLE_HI || !updateNoticeTitle
+                  ? OPTIONAL_UPDATE_TITLE_HI
+                  : updateNoticeTitle
+                : updateNoticeTitle || DEFAULT_FORCE_UPDATE_TITLE_HI}
             </div>
             <p className="text-[12.5px] text-[#435249] leading-relaxed">
               {updateNoticeMessage || DEFAULT_FORCE_UPDATE_MESSAGE_HI}
@@ -497,12 +505,45 @@ export const AdminAppUpdateSection: React.FC<AdminAppUpdateSectionProps> = ({
             <div className="flex gap-2 pt-1">
               {!forceUpdateEnabled && optionalUpdateEnabled && (
                 <div className="flex-1 h-9 rounded-xl bg-[#ECE8DA] text-[#2C3A32] text-[12px] font-bold flex items-center justify-center">
-                  LATER
+                  {LATER_BUTTON_LABEL_HI}
                 </div>
               )}
               <div className="flex-1 h-9 rounded-xl bg-[#157A45] text-white text-[12px] font-bold flex items-center justify-center gap-1.5">
                 <Download className="h-3.5 w-3.5" />
-                UPDATE NOW
+                {UPDATE_BUTTON_LABEL_HI}
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-1 space-y-2">
+            <div className="flex items-center justify-between text-[12px] font-bold uppercase tracking-wide text-[#526058]">
+              <span>Website Update Banner Preview</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  (forceUpdateEnabled || optionalUpdateEnabled) &&
+                  isSafeApkDownloadUrl(apkDownloadUrl.trim())
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-[#ECE8DA] text-[#526058]'
+                }`}
+              >
+                {(forceUpdateEnabled || optionalUpdateEnabled) &&
+                isSafeApkDownloadUrl(apkDownloadUrl.trim())
+                  ? 'LIVE ON WEBSITE'
+                  : 'HIDDEN'}
+              </span>
+            </div>
+            <div className="rounded-2xl border border-[#CBE5D6] bg-[#E9F4EE] p-3.5 space-y-2.5">
+              <p className="text-[12.5px] font-bold text-[#132219] leading-snug">
+                {WEBSITE_UPDATE_BANNER_MESSAGE_HI}
+              </p>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] text-[#435249] tabular-nums">
+                  Android APK v{latestVersionName || '1.0.0'}
+                </span>
+                <span className="inline-flex items-center gap-1 h-7 px-3 rounded-lg bg-[#157A45] text-white text-[11px] font-bold">
+                  <Download className="h-3 w-3" />
+                  {UPDATE_BUTTON_LABEL_HI}
+                </span>
               </div>
             </div>
           </div>

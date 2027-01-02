@@ -141,7 +141,7 @@ export const AppUpdateModal: React.FC = () => {
               className="w-full h-12 rounded-2xl bg-[#157A45] hover:bg-[#0F5C33] active:scale-[0.99] text-white text-[14.5px] font-bold shadow-md shadow-[#157A45]/25 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <Download className="h-4.5 w-4.5" strokeWidth={2.3} />
-              <span>UPDATE NOW · अभी ऐप अपडेट करें</span>
+              <span>अभी अपडेट करें</span>
             </button>
 
             <button
@@ -186,7 +186,7 @@ export const AppUpdateModal: React.FC = () => {
           </div>
           <div className="min-w-0">
             <div className="text-[10.5px] font-bold uppercase tracking-wide text-[#157A45]">
-              New Update Available · v{evaluation.latestVersionName}
+              नया अपडेट उपलब्ध है · v{evaluation.latestVersionName}
             </div>
             <h2
               id="vegify-optional-update-title"
@@ -231,7 +231,7 @@ export const AppUpdateModal: React.FC = () => {
               onClick={dismissOptionalUpdate}
               className="h-11 rounded-xl bg-[#F5F3EB] hover:bg-[#ECE8DA] text-[#2C3A32] text-[13.5px] font-bold transition-colors cursor-pointer"
             >
-              LATER · बाद में
+              बाद में
             </button>
             <button
               type="button"
@@ -239,7 +239,7 @@ export const AppUpdateModal: React.FC = () => {
               className="h-11 rounded-xl bg-[#157A45] hover:bg-[#0F5C33] text-white text-[13.5px] font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5 shadow-sm shadow-[#157A45]/20"
             >
               <Download className="h-4 w-4" />
-              <span>UPDATE NOW</span>
+              <span>अभी अपडेट करें</span>
             </button>
           </div>
         </div>

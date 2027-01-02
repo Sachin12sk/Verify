@@ -12,14 +12,20 @@ import {
   AppUpdateEvaluation,
   DEFAULT_FORCE_UPDATE_MESSAGE_HI,
   DEFAULT_FORCE_UPDATE_TITLE_HI,
+  UPDATE_BUTTON_LABEL_HI,
+  WEBSITE_UPDATE_BANNER_MESSAGE_HI,
+  WebsiteUpdateBannerEvaluation,
 } from '../types/appUpdate';
 import {
   evaluateAppUpdateStatus,
+  evaluateWebsiteUpdateBanner,
   fetchAppUpdateConfigFromFirestore,
   fetchAppUpdateConfigFromServer,
   getDismissedOptionalVersionCode,
+  getDismissedWebsiteBannerVersionCode,
   sanitizeAppUpdateConfig,
   setDismissedOptionalVersionCode,
+  setDismissedWebsiteBannerVersionCode,
   subscribeAppUpdateConfig,
 } from '../services/appUpdateService';
 import {
@@ -32,12 +38,14 @@ interface AppUpdateContextValue {
   installedInfo: InstalledNativeAppInfo;
   config: AppUpdateConfig | null;
   evaluation: AppUpdateEvaluation;
+  websiteBanner: WebsiteUpdateBannerEvaluation;
   isForceUpdateBlocked: boolean;
   isChecking: boolean;
   isOnline: boolean;
   lastCheckedAt: number | null;
   recheckNow: () => Promise<AppUpdateEvaluation>;
   dismissOptionalUpdate: () => void;
+  dismissWebsiteBanner: () => void;
   applyServerUpdateRequirement: (nextConfig?: AppUpdateConfig) => void;
 }
 
@@ -66,16 +74,29 @@ const DEFAULT_EVALUATION: AppUpdateEvaluation = {
   reason: 'none',
 };
 
+const DEFAULT_WEBSITE_BANNER: WebsiteUpdateBannerEvaluation = {
+  shouldShow: false,
+  hasActiveUpdate: false,
+  isForceReminder: false,
+  message: WEBSITE_UPDATE_BANNER_MESSAGE_HI,
+  buttonLabel: UPDATE_BUTTON_LABEL_HI,
+  latestVersionName: DEFAULT_INSTALLED_INFO.versionName,
+  latestVersionCode: DEFAULT_INSTALLED_INFO.versionCode,
+  apkDownloadUrl: '',
+};
+
 const AppUpdateContext = createContext<AppUpdateContextValue>({
   installedInfo: DEFAULT_INSTALLED_INFO,
   config: null,
   evaluation: DEFAULT_EVALUATION,
+  websiteBanner: DEFAULT_WEBSITE_BANNER,
   isForceUpdateBlocked: false,
   isChecking: false,
   isOnline: true,
   lastCheckedAt: null,
   recheckNow: async () => DEFAULT_EVALUATION,
   dismissOptionalUpdate: () => {},
+  dismissWebsiteBanner: () => {},
   applyServerUpdateRequirement: () => {},
 });
 
@@ -87,6 +108,11 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
   const [config, setConfig] = useState<AppUpdateConfig | null>(null);
   const [dismissedVersionCode, setDismissedVersionCode] = useState<number | null>(
     () => (typeof window !== 'undefined' ? getDismissedOptionalVersionCode() : null)
+  );
+  const [dismissedBannerVersionCode, setDismissedBannerVersionCode] = useState<
+    number | null
+  >(() =>
+    typeof window !== 'undefined' ? getDismissedWebsiteBannerVersionCode() : null
   );
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
@@ -261,11 +287,28 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
     [computeEvaluation, installedInfo, config, isOnline, dismissedVersionCode]
   );
 
+  const websiteBanner = useMemo(
+    () =>
+      evaluateWebsiteUpdateBanner({
+        config,
+        isNativeAndroid: installedInfo.platform === 'android-capacitor',
+        isOnline,
+        dismissedBannerVersionCode,
+      }),
+    [config, installedInfo.platform, isOnline, dismissedBannerVersionCode]
+  );
+
   const dismissOptionalUpdate = useCallback(() => {
     const targetVersion = evaluation.latestVersionCode;
     setDismissedOptionalVersionCode(targetVersion);
     setDismissedVersionCode(targetVersion);
   }, [evaluation.latestVersionCode]);
+
+  const dismissWebsiteBanner = useCallback(() => {
+    const targetVersion = websiteBanner.latestVersionCode;
+    setDismissedWebsiteBannerVersionCode(targetVersion);
+    setDismissedBannerVersionCode(targetVersion);
+  }, [websiteBanner.latestVersionCode]);
 
   const applyServerUpdateRequirement = useCallback((nextConfig?: AppUpdateConfig) => {
     if (!nextConfig) return;
@@ -280,23 +323,27 @@ export const AppUpdateProvider: React.FC<{ children: React.ReactNode }> = ({
       installedInfo,
       config,
       evaluation,
+      websiteBanner,
       isForceUpdateBlocked: evaluation.isBlocked,
       isChecking,
       isOnline,
       lastCheckedAt,
       recheckNow,
       dismissOptionalUpdate,
+      dismissWebsiteBanner,
       applyServerUpdateRequirement,
     }),
     [
       installedInfo,
       config,
       evaluation,
+      websiteBanner,
       isChecking,
       isOnline,
       lastCheckedAt,
       recheckNow,
       dismissOptionalUpdate,
+      dismissWebsiteBanner,
       applyServerUpdateRequirement,
     ]
   );

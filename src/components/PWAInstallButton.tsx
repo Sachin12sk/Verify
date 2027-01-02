@@ -1,7 +1,18 @@
 import React, { useState } from 'react';
-import { HelpCircle, MoreVertical, Share, Smartphone, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Download,
+  HelpCircle,
+  MoreVertical,
+  Share,
+  Smartphone,
+  X,
+} from 'lucide-react';
+import { useAppUpdate } from '../context/AppUpdateContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { openApkDownloadUrl } from '../services/appUpdateService';
 import { isCapacitorNative } from '../services/nativeShell';
+import { INSTALL_APP_LABEL_HI, UPDATE_APP_LABEL_HI } from '../types/appUpdate';
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'mobile-bar' | 'footer';
@@ -11,13 +22,33 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   variant = 'header',
 }) => {
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
+  const { websiteBanner } = useAppUpdate();
   const [showGuide, setShowGuide] = useState(false);
   const [dismissNotice, setDismissNotice] = useState(false);
+  const [apkError, setApkError] = useState('');
 
-  // Never show browser install UI when already running as an installed PWA or native APK
-  if (isInstalled || isCapacitorNative()) {
+  // Never show browser install UI when already running inside native Capacitor APK
+  if (isCapacitorNative()) {
     return null;
   }
+
+  const hasApkUpdate = websiteBanner.hasActiveUpdate;
+
+  // Hide when PWA is already installed unless there is an active APK update notice for footer/header
+  if (isInstalled && !hasApkUpdate) {
+    return null;
+  }
+
+  const handleOpenApkUpdate = () => {
+    setApkError('');
+    const result = openApkDownloadUrl(websiteBanner.apkDownloadUrl);
+    if (!result.ok) {
+      setApkError(
+        result.error ||
+          'अपडेट APK लिंक खोलने में समस्या आई। कृपया थोड़ी देर बाद फिर प्रयास करें।'
+      );
+    }
+  };
 
   const handleNativeInstall = async () => {
     setDismissNotice(false);
@@ -33,9 +64,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
   // Determine whether we have a genuine native install prompt from the browser
   const hasNativePrompt = isInstallable;
 
-  // On desktop when native install prompt is NOT available, hide header/mobile-bar buttons
-  // so the green "Install VEGIFY App" button only appears when installation is genuinely available.
-  if (!hasNativePrompt && !isIOS && !isAndroid && variant !== 'footer') {
+  // On desktop when neither native install prompt nor APK update is available, hide header/mobile-bar buttons
+  if (!hasNativePrompt && !hasApkUpdate && !isIOS && !isAndroid && variant !== 'footer') {
     return null;
   }
 
@@ -53,19 +83,37 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         ? 'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-white border border-[#CBE5D6] text-[#0F5C33] text-[11.5px] font-semibold hover:bg-[#F5F3EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer'
         : 'inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white border border-[#CBE5D6] text-[#0F5C33] text-[12px] font-semibold hover:bg-[#E9F4EE] transition-colors whitespace-nowrap shrink-0 cursor-pointer';
 
-  const guideLabel = isIOS ? 'Add to Home Screen' : 'Install Guide';
+  const guideLabel = isIOS ? 'Add to Home Screen' : INSTALL_APP_LABEL_HI;
 
-  const triggerElement = hasNativePrompt ? (
+  const updateButton = hasApkUpdate ? (
+    <button
+      type="button"
+      onClick={handleOpenApkUpdate}
+      aria-label={UPDATE_APP_LABEL_HI}
+      className={
+        variant === 'footer'
+          ? 'inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#0F5C33] text-white text-[12px] font-semibold hover:bg-[#0A4225] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs'
+          : 'inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg bg-[#0F5C33] text-white text-[11.5px] font-semibold hover:bg-[#0A4225] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs'
+      }
+    >
+      <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+      <span>{UPDATE_APP_LABEL_HI}</span>
+    </button>
+  ) : null;
+
+  const triggerElement = isInstalled ? (
+    updateButton
+  ) : hasNativePrompt ? (
     <button
       type="button"
       onClick={handleNativeInstall}
-      aria-label="Install VEGIFY App"
+      aria-label={INSTALL_APP_LABEL_HI}
       className={nativeGreenClasses}
     >
       <span aria-hidden="true" className="leading-none text-[13px]">
         ⬇
       </span>
-      <span>Install VEGIFY App</span>
+      <span>{INSTALL_APP_LABEL_HI}</span>
     </button>
   ) : (
     <button
@@ -110,12 +158,16 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                       : 'How to add VEGIFY to your phone'}
               </span>
             </span>
-            {triggerElement}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {triggerElement}
+              {!isInstalled && updateButton}
+            </div>
           </div>
         </div>
       ) : (
         <div className="inline-flex items-center gap-2">
           {triggerElement}
+          {!isInstalled && variant === 'footer' && updateButton}
         </div>
       )}
 
@@ -231,6 +283,33 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                     <strong>Install VEGIFY</strong> चुनें।
                   </p>
                 </div>
+              </div>
+            )}
+
+            {hasApkUpdate && (
+              <div className="rounded-xl bg-[#E9F4EE] border border-[#CBE5D6] p-3 space-y-2 text-[12px] text-[#0F5C33]">
+                <div className="font-bold">
+                  पहले से Android ऐप इंस्टॉल है? (v{websiteBanner.latestVersionName})
+                </div>
+                <p className="leading-relaxed text-[#2C3A32]">
+                  वेबसाइट यह अपने-आप नहीं जांच सकती कि आपके फोन में कौन-सा APK वर्जन इंस्टॉल है।
+                  अगर आपके पास VEGIFY Android ऐप पहले से इंस्टॉल है तो नीचे{' '}
+                  <strong>{UPDATE_APP_LABEL_HI}</strong> दबाएँ।
+                </p>
+                {apkError && (
+                  <div className="flex items-start gap-1.5 text-[11.5px] text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1.5">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span>{apkError}</span>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleOpenApkUpdate}
+                  className="w-full h-9 rounded-lg bg-[#0F5C33] hover:bg-[#0A4225] text-white text-[12.5px] font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{UPDATE_APP_LABEL_HI}</span>
+                </button>
               </div>
             )}
 

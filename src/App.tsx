@@ -9,6 +9,7 @@ import React, {
 } from 'react';
 import { AppUpdateModal } from './components/AppUpdateModal';
 import { AppBootScreen } from './components/AppBootScreen';
+import { WebsiteUpdateBanner } from './components/WebsiteUpdateBanner';
 import { BottomNav } from './components/BottomNav';
 import { CategoryRail } from './components/CategoryRail';
 import { FloatingCartBar } from './components/FloatingCartBar';
@@ -251,6 +252,8 @@ const StorefrontShell: React.FC<{
         mobileSearchOpen={mobileSearchOpen}
         onToggleMobileSearch={setMobileSearchOpen}
       />
+
+      <WebsiteUpdateBanner />
 
       <main className="flex-1">
         {isSearching ? (
