@@ -20,6 +20,7 @@ public class MainActivity extends BridgeActivity {
             settings.setDisplayZoomControls(false);
             settings.setUseWideViewPort(false);
             settings.setLoadWithOverviewMode(false);
+            webView.setHorizontalScrollBarEnabled(false);
         }
     }
 }

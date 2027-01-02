@@ -16,7 +16,7 @@ export const Footer: React.FC<FooterProps> = ({
   const { categories, openCategoryPage, settings } = useStore();
 
   return (
-    <footer className="mt-8 sm:mt-10 border-t border-[#E6E1D3] bg-[#F5F3EB] pb-32 md:pb-12">
+    <footer className="mt-8 sm:mt-10 border-t border-[#E6E1D3] bg-[#F5F3EB] pb-36 md:pb-12">
       {/* Calm Quality Strip */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-9 sm:py-11 border-b border-[#E6E1D3]">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8">

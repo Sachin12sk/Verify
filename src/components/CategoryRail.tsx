@@ -39,12 +39,12 @@ export const CategoryRail: React.FC = () => {
       id="categories"
       className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 scroll-mt-20"
     >
-      <div className="flex items-end justify-between gap-4 mb-3 sm:mb-5">
+      <div className="flex items-end justify-between gap-4 mb-3.5 sm:mb-5">
         <div>
-          <h2 className="font-display text-[19px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
+          <h2 className="font-display text-[20px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
             Shop by category
           </h2>
-          <p className="text-[12.5px] sm:text-[14px] text-[#526058] mt-0.5">
+          <p className="text-[13px] sm:text-[14px] text-[#526058] mt-0.5">
             Explore curated farm produce sorted for everyday cooking.
           </p>
         </div>
@@ -72,11 +72,11 @@ export const CategoryRail: React.FC = () => {
                   <span className="hidden sm:inline-flex">
                     <CategoryIcon iconKey={category.iconKey} />
                   </span>
-                  <span className="font-display text-[12px] sm:text-[14px] font-bold text-[#132219] leading-tight line-clamp-1 sm:truncate">
+                  <span className="font-display text-[12.5px] sm:text-[14px] font-bold text-[#132219] leading-tight line-clamp-2 sm:line-clamp-1 sm:truncate">
                     {category.shortLabel}
                   </span>
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#526058] mt-0.5 tabular-nums sm:pl-5">
+                <div className="text-[11px] text-[#526058] mt-0.5 tabular-nums sm:pl-5">
                   {count} {count === 1 ? 'item' : 'items'}
                 </div>
               </div>

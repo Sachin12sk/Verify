@@ -59,6 +59,17 @@ body {
   min-height: 100dvh;
 }
 
+/* Native Android APK shell polish — strictly isolated from mobile/desktop websites */
+html[data-platform='android-capacitor'] {
+  overscroll-behavior-x: none;
+}
+
+html[data-platform='android-capacitor'] button,
+html[data-platform='android-capacitor'] nav a,
+html[data-platform='android-capacitor'] [data-mobile-bottom-nav='true'] {
+  -webkit-touch-callout: none;
+}
+
 /* Explicitly preserve native pinch/pan gestures inside interactive maps (e.g. Live Delivery Tracking) */
 [data-allow-pinch-zoom='true'] {
   touch-action: auto;
@@ -109,7 +120,7 @@ select {
 }
 
 .bottom-above-nav {
-  bottom: calc(64px + max(0.5rem, env(safe-area-inset-bottom)));
+  bottom: calc(70px + max(0.5rem, env(safe-area-inset-bottom)));
 }
 
 .no-scrollbar {

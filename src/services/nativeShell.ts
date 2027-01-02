@@ -76,6 +76,9 @@ export function getAppRuntimePlatform(): AppRuntimePlatform {
 }
 
 export function configureNativeShellOnBoot(): void {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.platform = getAppRuntimePlatform();
+  }
   const cap = getCapacitor();
   if (!cap || !isCapacitorNative()) return;
 

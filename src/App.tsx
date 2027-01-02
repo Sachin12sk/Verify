@@ -223,8 +223,12 @@ const StorefrontShell: React.FC<{
       setMobileSearchOpen(false);
       setMobileTab(tab);
       if (tab === 'home') {
+        setIsAccountOpen(false);
+        setIsCartOpen(false);
+        setIsOrdersOpen(false);
         goHome();
       } else if (tab === 'categories') {
+        setIsAccountOpen(false);
         setIsCartOpen(false);
         setIsOrdersOpen(false);
         if (view.kind === 'home') {
@@ -233,14 +237,20 @@ const StorefrontShell: React.FC<{
           openCategoryPage('daily-essentials');
         }
       } else if (tab === 'cart') {
+        setIsAccountOpen(false);
         setIsOrdersOpen(false);
         setIsCartOpen(true);
       } else if (tab === 'orders') {
+        setIsAccountOpen(false);
         setIsCartOpen(false);
         setIsOrdersOpen(true);
+      } else if (tab === 'profile') {
+        setIsCartOpen(false);
+        setIsOrdersOpen(false);
+        setIsAccountOpen(true);
       }
     },
-    [setMobileTab, goHome, setIsCartOpen, setIsOrdersOpen, view.kind, openCategoryPage]
+    [setMobileTab, goHome, setIsAccountOpen, setIsCartOpen, setIsOrdersOpen, view.kind, openCategoryPage]
   );
 
   const isSearching = searchQuery.trim().length > 0;

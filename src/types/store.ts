@@ -12,7 +12,7 @@ export type SortOption = 'featured' | 'price-asc' | 'price-desc' | 'discount';
 
 export type PaymentMethod = 'cod' | 'upi' | 'card';
 
-export type MobileTab = 'home' | 'categories' | 'cart' | 'orders';
+export type MobileTab = 'home' | 'categories' | 'cart' | 'orders' | 'profile';
 
 export type AdminSection =
   | 'overview'

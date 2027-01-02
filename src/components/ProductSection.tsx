@@ -34,10 +34,10 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
     <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
       <div className="flex items-end justify-between gap-3 mb-3.5 sm:mb-5">
         <div className="min-w-0">
-          <h2 className="font-display text-[19px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
+          <h2 className="font-display text-[20px] sm:text-[26px] font-bold tracking-[-0.02em] text-[#132219]">
             {title}
           </h2>
-          <p className="text-[12.5px] sm:text-[14px] text-[#526058] mt-0.5 truncate sm:whitespace-normal">
+          <p className="text-[13px] sm:text-[14px] text-[#526058] mt-0.5 truncate sm:whitespace-normal">
             {subtitle}
           </p>
         </div>
@@ -55,18 +55,18 @@ export const ProductSection: React.FC<ProductSectionProps> = ({
       </div>
 
       {layout === 'row' ? (
-        <div className="flex md:grid md:grid-cols-4 gap-2.5 sm:gap-5 overflow-x-auto overscroll-x-contain no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-1 snap-x">
+        <div className="flex md:grid md:grid-cols-4 gap-3 sm:gap-5 overflow-x-auto overscroll-x-contain no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0 pb-1 snap-x">
           {visible.map((product) => (
             <div
               key={product.id}
-              className="w-[162px] sm:w-[205px] md:w-auto shrink-0 snap-start"
+              className="w-[172px] sm:w-[205px] md:w-auto shrink-0 snap-start"
             >
               <ProductCard product={product} />
             </div>
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {visible.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
